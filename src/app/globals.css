@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cmu-50: #f6f2fb;
+  --color-cmu-100: #ebe0f7;
+  --color-cmu-300: #b993e0;
+  --color-cmu-500: #7b2fa8;
+  --color-cmu-600: #6a2492;
+  --color-cmu-700: #551b76;
+  --color-cmu-900: #33104a;
+  --color-gold-400: #f5b731;
+  --color-gold-500: #e0a218;
+
+  --font-sans: "Noto Sans Thai", system-ui, -apple-system, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: #ffffff;
+  color: #1c1421;
+}
+
+/* animation สำหรับ section ที่ fade เข้ามาตอน scroll */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}

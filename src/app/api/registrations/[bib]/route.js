@@ -1,0 +1,85 @@
+// GET    /api/registrations/:bib  -> ดูข้อมูลนักวิ่ง 1 คน (ใช้แสดง virtual BIB)
+// PUT    /api/registrations/:bib  -> admin แก้ไขข้อมูลนักวิ่ง
+// DELETE /api/registrations/:bib  -> admin ยกเลิกการสมัคร
+
+import { NextResponse } from "next/server";
+import { readDB, updateDB } from "@/lib/db";
+import { getCategory, resolveAgeGroup } from "@/lib/categories";
+
+const EDITABLE = [
+  "firstName",
+  "lastName",
+  "gender",
+  "birthDate",
+  "nationality",
+  "email",
+  "phone",
+  "emergencyName",
+  "emergencyPhone",
+  "bloodType",
+  "category",
+  "raceType",
+  "shirtSize",
+  "status",
+  "photo",
+];
+
+export async function GET(request, { params }) {
+  const { bib } = await params;
+  const db = await readDB();
+  const runner = db.runners.find(
+    (r) => r.bib.toLowerCase() === String(bib).toLowerCase()
+  );
+  if (!runner)
+    return NextResponse.json({ message: "ไม่พบหมายเลข BIB นี้" }, { status: 404 });
+  return NextResponse.json(runner);
+}
+
+export async function PUT(request, { params }) {
+  const { bib } = await params;
+  const patch = await request.json();
+
+  const result = await updateDB(async (db) => {
+    const runner = db.runners.find(
+      (r) => r.bib.toLowerCase() === String(bib).toLowerCase()
+    );
+    if (!runner) return { error: "ไม่พบหมายเลข BIB นี้", status: 404 };
+
+    for (const key of EDITABLE) {
+      if (key in patch) runner[key] = patch[key];
+    }
+
+    // ถ้าเปลี่ยนประเภทหรือวันเกิด ต้องคำนวณรุ่นการแข่งขันใหม่ + ตรวจอายุซ้ำ
+    const cat = getCategory(runner.category);
+    const group = resolveAgeGroup(runner.category, runner.birthDate);
+    if (!cat || !group) {
+      return { error: "อายุไม่ตรงกับรุ่นการแข่งขันที่เลือก", status: 422 };
+    }
+    runner.age = group.age;
+    runner.ageGroup = group.code;
+    runner.ageGroupLabel = group.label;
+    runner.categoryName = `${cat.name} (${cat.distance})`;
+    runner.fee = cat.price[runner.raceType];
+    runner.updatedAt = new Date().toISOString();
+    return runner;
+  });
+
+  if (result?.error)
+    return NextResponse.json({ message: result.error }, { status: result.status });
+  return NextResponse.json(result);
+}
+
+export async function DELETE(request, { params }) {
+  const { bib } = await params;
+  const result = await updateDB(async (db) => {
+    const i = db.runners.findIndex(
+      (r) => r.bib.toLowerCase() === String(bib).toLowerCase()
+    );
+    if (i === -1) return { error: "ไม่พบหมายเลข BIB นี้" };
+    db.runners.splice(i, 1);
+    return { ok: true };
+  });
+  if (result?.error)
+    return NextResponse.json({ message: result.error }, { status: 404 });
+  return NextResponse.json({ ok: true });
+}
