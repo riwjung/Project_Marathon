@@ -7,9 +7,13 @@
 
 ```bash
 npm install
-npm run dev      # http://localhost:3000
-npm run build    # ตรวจว่า build ผ่านก่อนส่งงาน
+npm run seed:admin   # สร้างบัญชีเจ้าหน้าที่  admin / cmu2026
+npm run dev          # http://localhost:3000
+npm run test:api     # ชุดทดสอบ API 34 กรณี (ต้องเปิด dev ไว้อีกหน้าต่าง)
+npm run build        # ตรวจว่า build ผ่านก่อนส่งงาน
 ```
+
+ระบบหลังบ้านอยู่ที่ http://localhost:3000/admin (ต้องเข้าสู่ระบบก่อน)
 
 ## โครงสร้างโปรเจค
 
@@ -64,6 +68,8 @@ curl -X PUT localhost:3000/api/registrations/A0001 \
   ทดสอบบนเครื่องตัวเองจะทำงานปกติ
 - **ข้อมูลงานเป็นข้อมูลสมมติ** (วันที่ ค่าสมัคร เส้นทาง) ต้องแทนที่ด้วยข้อมูลจริงจาก
   เพจ CMU Marathon ก่อนส่ง
-- **ระบบ admin ยังไม่มี authentication** — เป็นงานที่ต้องเพิ่มตามแผน (Day 8-9)
+- **ระบบ admin มี authentication แล้ว** — บัญชีเริ่มต้น `admin` / `cmu2026`
+  เปลี่ยนได้ด้วย `npm run seed:admin -- <user> <password>`
+  รายละเอียดการออกแบบอยู่ในรายงานหัวข้อ 4.11
 - รูปนักวิ่งเก็บเป็น data URL ใน JSON เพื่อความง่าย ถ้าอัปโหลดหลายคนไฟล์จะใหญ่
   ทางเลือกที่ดีกว่าคือเขียนไฟล์ลง `public/uploads/` แล้วเก็บเฉพาะ path

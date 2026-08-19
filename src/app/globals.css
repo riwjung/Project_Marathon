@@ -10,6 +10,15 @@
   --color-cmu-900: #33104a;
   --color-gold-400: #f5b731;
   --color-gold-500: #e0a218;
+  /* ทองเข้มสำหรับ "ตัวหนังสือ" โดยเฉพาะ
+     gold-400/500 สว่างเกินไป วางบนพื้นอ่อนได้ contrast ~2.3:1 ซึ่งต่ำกว่าเกณฑ์
+     ตัวนี้ได้ราว 5.2:1 ผ่านเกณฑ์ WCAG AA ทั้งข้อความเล็กและใหญ่ */
+  --color-gold-700: #8f6410;
+
+  /* สีประจำประเภทการแข่งขัน ใช้กับการ์ดในหน้า /categories และหน้าแรก
+     ลดความสดลงจากสีจริงเพื่อให้อยู่ร่วมกับม่วง-ทองของแบรนด์ได้ */
+  --color-brick-500: #c0553f; /* รถแดง — Mini Marathon */
+  --color-sage-500: #6b8f79; /* ช้าง — Half Marathon */
 
   --font-sans: "Noto Sans Thai", system-ui, -apple-system, sans-serif;
 }
@@ -23,24 +32,104 @@ body {
   color: #1c1421;
 }
 
-/* animation สำหรับ section ที่ fade เข้ามาตอน scroll */
-.reveal {
-  opacity: 0;
-  transform: translateY(24px);
-  transition: opacity 0.6s ease, transform 0.6s ease;
+/* พื้นหลังหลักของเว็บ — ไล่สีเป็นวงจากขาวตรงกลางด้านบนออกไปเป็นม่วงที่ขอบ
+   ใช้ pseudo-element แบบ fixed แทน component เพื่อให้ครอบทุกหน้าโดยไม่ต้องแทรกโค้ด
+   และอยู่กับที่ตอนเลื่อนหน้า ไม่ยืดตามความยาวเอกสาร
+   z-index ติดลบทำให้อยู่หลังเนื้อหาทั้งหมด */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  background: radial-gradient(125% 125% at 50% 10%, #fff 40%, #6a2492 100%);
+  pointer-events: none;
 }
-.reveal.is-visible {
+
+/* animation สำหรับเนื้อหาที่ค่อย ๆ ปรากฏตอนเลื่อนถึง
+   .reveal เฉย ๆ ต้องมองเห็นได้ตามปกติ เป็นตาข่ายกันเนื้อหาหายถ้า JS ไม่ทำงาน
+   ตัว JS จะเติมคลาส .reveal-armed ให้เองตอน mount แล้วค่อยเริ่มซ่อนและสังเกตการเลื่อน */
+.reveal-armed {
+  opacity: 0;
+  /* ขยับน้อยลงและย่อนิดเดียว ทำให้รู้สึกว่า "ลอยเข้ามา" แทนที่จะกระโดดขึ้น */
+  transform: translateY(18px) scale(0.985);
+  /* cubic-bezier ตัวนี้คือ ease-out แบบชะลอยาว ปลายทางนุ่มกว่า ease ปกติมาก
+     แยก duration ของ opacity กับ transform ให้ภาพจางเข้ามาก่อนแล้วค่อยเข้าที่ */
+  transition:
+    opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  /* บอกเบราว์เซอร์ล่วงหน้าว่าจะขยับสองค่านี้ ให้เตรียม layer ไว้ ภาพจะไม่สะดุด */
+  will-change: opacity, transform;
+}
+.reveal-armed.is-visible {
   opacity: 1;
   transform: none;
+  /* คืน will-change หลังเล่นจบ ไม่ให้กิน memory ค้างไว้ */
+  will-change: auto;
+}
+
+/* หน้าที่เน้นอ่านข้อมูลเป็นหลัก (/admin, /categories, /about)
+   วางผ้าขาวคลุมทับพื้นไล่สีอีกชั้น ให้สีม่วงจางลงมาก
+   ทำเป็นชั้นซ้อนแทนการปิดพื้นหลัง เพราะ body::before อยู่ใน layout ที่ใช้ร่วมทุกหน้า
+   z-index อยู่เหนือพื้นไล่สี (-10) แต่ยังต่ำกว่าเนื้อหา */
+.soft-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -9;
+  background: rgba(255, 255, 255, 0.85);
+  pointer-events: none;
+}
+
+/* เงาใต้ภาพของรางวัลในการ์ดสไลด์
+   Tailwind มี drop-shadow ถึงแค่ระดับ 2xl ซึ่งยังไม่ลึกพอสำหรับภาพบนพื้นม่วงเข้ม
+   จึงซ้อน drop-shadow สามชั้นเอง ให้ขอบภาพแยกออกจากพื้นหลังชัดขึ้น */
+.reward-shadow {
+  filter: drop-shadow(0 24px 32px rgba(28, 8, 42, 0.55))
+    drop-shadow(0 10px 14px rgba(28, 8, 42, 0.45))
+    drop-shadow(0 2px 4px rgba(28, 8, 42, 0.35));
+}
+
+/* ตัวโหลด — หยดสามหยดที่ผุดขึ้นไล่กันเป็นจังหวะ */
+.loader-blob {
+  animation: loader-blob 1.5s infinite ease-in-out;
+  transform: scale(0);
+}
+.loader-blob:nth-child(1) {
+  animation-delay: -0.4s;
+}
+.loader-blob:nth-child(2) {
+  animation-delay: -0.25s;
+}
+.loader-blob:nth-child(3) {
+  animation-delay: -0.1s;
+}
+
+@keyframes loader-blob {
+  0%,
+  80%,
+  100% {
+    transform: scale(0);
+  }
+  40% {
+    transform: scale(0.8);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .reveal {
-    opacity: 1;
+  /* ผู้ที่ตั้งค่าลดการเคลื่อนไหวยังได้เห็นเนื้อหาค่อย ๆ ปรากฏ
+     แต่ตัดการ "เลื่อนขึ้น" ออก เพราะสิ่งที่รบกวนคือการเคลื่อนที่ ไม่ใช่การเฟด
+     ถ้าปิดทั้งหมดแบบเดิม animation จะไม่เล่นเลยบนเครื่องที่เปิดโหมดนี้ */
+  .reveal-armed {
     transform: none;
-    transition: none;
+    transition: opacity 0.35s ease;
   }
   html {
     scroll-behavior: auto;
+  }
+  /* ผู้ที่ตั้งค่าลดการเคลื่อนไหวจะเห็นหยดทั้งสามค้างไว้เฉย ๆ
+     ยังสื่อว่ากำลังโหลดอยู่ โดยไม่มีอะไรกะพริบ */
+  .loader-blob {
+    animation: none;
+    transform: scale(0.7);
+    opacity: 0.55;
   }
 }

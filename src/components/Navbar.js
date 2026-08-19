@@ -1,7 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import AdminBadge from "./AdminBadge";
 
 const LINKS = [
   { href: "/about", label: "เกี่ยวกับงาน" },
@@ -12,6 +15,7 @@ const LINKS = [
 ];
 
 export default function Navbar() {
+  const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -21,6 +25,15 @@ export default function Navbar() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  /**
+   * เฉพาะหน้าแรกที่มี hero สีม่วงเข้มอยู่ใต้แถบนำทาง ตัวหนังสือสีม่วงจึงกลืนหาย
+   * ต้องเปลี่ยนเป็นสีทองและสีขาวเมื่อยังไม่ได้เลื่อน
+   *
+   * หน้าอื่นทั้งหมดเป็นพื้นขาวตั้งแต่บนสุด ถ้าเปลี่ยนสีด้วยจะกลับกลายเป็น
+   * ทองบนขาวซึ่งอ่านยากกว่าเดิม จึงต้องเช็ค pathname ประกอบด้วย ไม่ใช่ดูแค่ scrolled
+   */
+  const onDarkHero = pathname === "/" && !scrolled;
 
   return (
     <header
@@ -32,14 +45,31 @@ export default function Navbar() {
     >
       <nav className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
         <Link href="/" className="flex items-center gap-2">
-          <span className="grid h-9 w-9 place-items-center rounded-full bg-cmu-600 text-sm font-extrabold text-white">
-            CMU
-          </span>
-          <span className="leading-tight">
-            <span className="block text-sm font-extrabold text-cmu-700">
+          {/* โลโก้หลักของงาน — ไฟล์เป็น JPEG พื้นม่วงทึบ (ไม่มีพื้นโปร่ง)
+              จึงครอบมุมมนให้ดูเป็นตราสัญลักษณ์ แทนที่จะเป็นสี่เหลี่ยมลอย */}
+          <Image
+            src="/hero/logo.jpg"
+            alt="โลโก้ CMU Chiang Mai Marathon"
+            width={40}
+            height={40}
+            priority
+            className="h-10 w-10 rounded-lg object-cover"
+          />
+          {/* ซ่อนชื่อแบรนด์บนจอแคบ เหลือแต่โลโก้ เพราะรวมกับปุ่มสมัคร
+              ปุ่มเมนู และ badge แล้วกว้างเกิน 390px */}
+          <span className="hidden leading-tight sm:block">
+            <span
+              className={`block text-sm font-extrabold transition-colors duration-300 ${
+                onDarkHero ? "text-white" : "text-cmu-700"
+              }`}
+            >
               CMU MARATHON
             </span>
-            <span className="block text-[11px] tracking-widest text-gold-500">
+            <span
+              className={`block text-[11px] tracking-widest transition-colors duration-300 ${
+                onDarkHero ? "text-gold-400" : "text-gold-500"
+              }`}
+            >
               2026
             </span>
           </span>
@@ -50,7 +80,11 @@ export default function Navbar() {
             <li key={l.href}>
               <Link
                 href={l.href}
-                className="text-sm font-medium text-cmu-900/80 transition hover:text-cmu-600"
+                className={`text-sm font-medium transition-colors duration-300 ${
+                  onDarkHero
+                    ? "text-gold-400 hover:text-white"
+                    : "text-cmu-900/80 hover:text-cmu-600"
+                }`}
               >
                 {l.label}
               </Link>
@@ -61,16 +95,21 @@ export default function Navbar() {
         <div className="flex items-center gap-2">
           <Link
             href="/register"
-            className="rounded-full bg-cmu-600 px-5 py-2 text-sm font-bold text-white shadow-lg shadow-cmu-600/25 transition hover:bg-cmu-700 hover:shadow-cmu-600/40"
+            className="whitespace-nowrap rounded-full bg-cmu-600 px-4 py-2 text-xs font-bold text-white shadow-lg shadow-cmu-600/25 transition hover:bg-cmu-700 hover:shadow-cmu-600/40 sm:px-5 sm:text-sm"
           >
             สมัครวิ่ง
           </Link>
+          <AdminBadge />
           <button
             type="button"
             aria-label="เปิดเมนู"
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
-            className="grid h-9 w-9 place-items-center rounded-lg border border-cmu-100 md:hidden"
+            className={`grid h-9 w-9 place-items-center rounded-lg border transition-colors duration-300 md:hidden ${
+              onDarkHero
+                ? "border-white/40 text-white"
+                : "border-cmu-100 text-cmu-900"
+            }`}
           >
             <span className="text-lg leading-none">{open ? "×" : "≡"}</span>
           </button>

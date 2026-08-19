@@ -1,6 +1,8 @@
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import ScrollProgress from "@/components/ScrollProgress";
+import BackToTop from "@/components/BackToTop";
 
 export const metadata = {
   title: "CMU Marathon 2026 | วิ่งสู่ดอย ณ มหาวิทยาลัยเชียงใหม่",
@@ -21,9 +23,12 @@ export default function RootLayout({ children }) {
         />
       </head>
       <body className="font-sans antialiased flex min-h-screen flex-col">
+        {/* องค์ประกอบเชิงโต้ตอบที่ใช้ร่วมทุกหน้า */}
+        <ScrollProgress />
         <Navbar />
         <main className="flex-1">{children}</main>
         <Footer />
+        <BackToTop />
       </body>
     </html>
   );

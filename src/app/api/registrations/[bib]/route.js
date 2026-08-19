@@ -5,6 +5,7 @@
 import { NextResponse } from "next/server";
 import { readDB, updateDB } from "@/lib/db";
 import { getCategory, resolveAgeGroup } from "@/lib/categories";
+import { requireAdmin } from "@/lib/auth";
 
 const EDITABLE = [
   "firstName",
@@ -36,6 +37,11 @@ export async function GET(request, { params }) {
 }
 
 export async function PUT(request, { params }) {
+  // GET ด้านบนเปิดสาธารณะ (นักวิ่งดูบัตรตัวเองที่หน้า /bib)
+  // แต่การแก้ไขและลบเป็นสิทธิ์ของเจ้าหน้าที่เท่านั้น
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   const { bib } = await params;
   const patch = await request.json();
 
@@ -70,6 +76,9 @@ export async function PUT(request, { params }) {
 }
 
 export async function DELETE(request, { params }) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   const { bib } = await params;
   const result = await updateDB(async (db) => {
     const i = db.runners.findIndex(

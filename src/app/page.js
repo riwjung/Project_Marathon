@@ -1,24 +1,107 @@
 import Link from "next/link";
+import Image from "next/image";
 import Countdown from "@/components/Countdown";
 import WeatherCard from "@/components/WeatherCard";
 import Reveal from "@/components/Reveal";
+import RewardCarousel from "@/components/RewardCarousel";
+import InfoModalCard from "@/components/InfoModalCard";
 import { CATEGORIES } from "@/lib/categories";
+import { CATEGORY_BG, CATEGORY_THEME } from "@/lib/categoryTheme";
+
+// ข้อมูลเตรียมตัวสำหรับนักวิ่ง แสดงย่อบนการ์ด ส่วนรายละเอียดอยู่ในหน้าต่างซ้อน
+const RUNNER_INFO = [
+  {
+    label: "จุดปล่อยตัว และน้ำ",
+    title: "ลานสังคีต",
+    accent: "หน้าอ่างแก้ว",
+    summary: "ปล่อยตัวหน้าอ่างแก้ว มีจุดบริการน้ำทุก 2.5 กม. ตลอดเส้นทาง",
+    details: [
+      {
+        k: "จุดปล่อยตัวและเส้นชัย",
+        v: "ลานสังคีต หน้าอ่างแก้ว มหาวิทยาลัยเชียงใหม่ เปิดพื้นที่ตั้งแต่เวลา 03:00 น.",
+      },
+      {
+        k: "เวลาปล่อยตัวแต่ละประเภท",
+        v: "Marathon 04:00 น. · Half Marathon 05:00 น. · Mini Marathon 06:00 น. · Fun Run 06:30 น.",
+      },
+      {
+        k: "จุดบริการน้ำ",
+        v: "ตั้งอยู่ทุก 2.5 กิโลเมตรตลอดเส้นทาง และมีเกลือแร่เพิ่มเติมทุก 5 กิโลเมตร",
+      },
+      {
+        k: "จุดรับฝากของ",
+        v: "บริเวณลานสังคีต เปิดตั้งแต่ 03:00 น. โปรดแสดงหมายเลข BIB ในการฝากและรับคืน",
+      },
+    ],
+  },
+  {
+    label: "ความปลอดภัย",
+    title: "หน่วยแพทย์",
+    accent: "5 จุด",
+    summary: "หน่วยแพทย์ 5 จุดตลอดเส้นทาง พร้อมรถพยาบาลประจำการตลอดการแข่งขัน",
+    details: [
+      {
+        k: "จุดปฐมพยาบาล",
+        v: "กระจาย 5 จุดตลอดเส้นทาง เน้นบริเวณทางขึ้นเชิงดอยสุเทพซึ่งเป็นช่วงที่หนักที่สุด",
+      },
+      {
+        k: "รถพยาบาล",
+        v: "ประจำการที่จุดปล่อยตัวและเคลื่อนที่ตามเส้นทางตลอดเวลาการแข่งขัน",
+      },
+      {
+        k: "ข้อมูลที่ควรกรอกให้ครบ",
+        v: "กรุ๊ปเลือดและผู้ติดต่อกรณีฉุกเฉินจะถูกพิมพ์บน Virtual BIB เพื่อให้ทีมแพทย์ใช้ได้ทันที",
+      },
+      {
+        k: "ก่อนลงแข่ง",
+        v: "ผู้สมัครทุกคนรับรองว่ามีสุขภาพแข็งแรงพร้อมเข้าร่วม หากมีโรคประจำตัวควรปรึกษาแพทย์ก่อน",
+      },
+    ],
+  },
+  {
+    label: "การเดินทาง",
+    title: "ที่จอดรถ",
+    accent: "ฟรี 1,200 คัน",
+    summary: "อาคารจอดรถมหาวิทยาลัยเชียงใหม่ รองรับ 1,200 คัน ไม่มีค่าใช้จ่าย",
+    details: [
+      {
+        k: "อาคารจอดรถ",
+        v: "อาคารจอดรถมหาวิทยาลัยเชียงใหม่ รองรับได้ 1,200 คัน ไม่เสียค่าใช้จ่าย เปิดตั้งแต่ 02:30 น.",
+      },
+      {
+        k: "แนะนำให้มาก่อนเวลา",
+        v: "ควรถึงพื้นที่ก่อนเวลาปล่อยตัวอย่างน้อย 1 ชั่วโมง เพราะถนนบางเส้นจะถูกปิดในวันแข่งขัน",
+      },
+      {
+        k: "การปิดถนน",
+        v: "เส้นทางภายในมหาวิทยาลัยและถนนเชิงดอยสุเทพปิดบางช่วงตั้งแต่ 03:30 น. จนจบการแข่งขัน",
+      },
+      {
+        k: "ทางเลือกอื่น",
+        v: "รถแดงและรถสาธารณะเข้าถึงประตูหน้ามหาวิทยาลัยได้ตามปกติ",
+      },
+    ],
+  },
+];
 
 const HIGHLIGHTS = [
   {
-    icon: "🏔️",
+    // icon: "🏔️",
     title: "เส้นทางสวยที่สุดในเชียงใหม่",
     text: "วิ่งผ่านอ่างแก้ว เชิงดอยสุเทพ และถนนสายต้นไม้ในรั้วมหาวิทยาลัย",
+    image: "/cards/card-1-course.png",
   },
   {
-    icon: "🌡️",
+    // icon: "🌡️",
     title: "อากาศดีที่สุดของปี",
     text: "ธันวาคมเชียงใหม่เย็นสบาย 15-22°C เหมาะกับการทำ Personal Best",
+    image: "/cards/card-2-weather.png",
   },
   {
-    icon: "🏅",
+    // icon: "🏅",
     title: "เหรียญและเสื้อดีไซน์พิเศษ",
     text: "ออกแบบโดยนักศึกษาคณะวิจิตรศิลป์ ผลิตจำนวนจำกัดเฉพาะปีนี้",
+    image: "/cards/card-3-medal.png",
   },
 ];
 
@@ -26,24 +109,50 @@ export default function Home() {
   return (
     <>
       {/* ---------- HERO ---------- */}
-      <section className="relative -mt-16 overflow-hidden bg-gradient-to-br from-cmu-700 via-cmu-600 to-cmu-900 pt-28 pb-20 text-white">
-        <div className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-gold-400/20 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-32 -left-16 h-96 w-96 rounded-full bg-cmu-300/20 blur-3xl" />
+      <section className="relative -mt-16 overflow-hidden bg-cmu-900 pt-24 pb-10 text-white">
+        {/* วิดีโอพื้นหลัง — ต้อง muted ไม่งั้นเบราว์เซอร์บล็อก autoplay
+            playsInline กัน iOS เปิดเป็นโหมดเต็มจอเอง
+            poster แสดงทันทีระหว่างวิดีโอยังโหลดไม่เสร็จ จอจะได้ไม่ว่าง
+            พื้นไล่สีบน section ยังอยู่ เป็นตัวสำรองถ้าวิดีโอโหลดไม่ได้ */}
+        <video
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          poster="/hero/hero-poster.jpg"
+          aria-hidden="true"
+        >
+          <source src="/hero/HeroVideo.mp4" type="video/mp4" />
+        </video>
+        {/* ฝ้าม่วงทับวิดีโอ ให้ตัวหนังสือขาวอ่านออกทุกเฟรม
+            เข้มทางซ้ายเพราะข้อความทั้งหมดอยู่ฝั่งนั้น */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-black/45"
+        />
+        {/* เพิ่มความเข้มเฉพาะขอบบนและล่าง ให้แถบนำทางกับเนื้อหาท้าย hero อ่านออก
+            โดยไม่ทำให้กลางภาพหม่นทั้งผืน */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/45 via-transparent to-black/55"
+        />
 
         <div className="relative mx-auto max-w-6xl px-4">
           <span className="inline-block rounded-full bg-white/15 px-4 py-1 text-xs font-semibold tracking-wide backdrop-blur">
             13 ธันวาคม 2569 · มหาวิทยาลัยเชียงใหม่
           </span>
-          <h1 className="mt-5 max-w-3xl text-4xl font-black leading-tight sm:text-6xl">
+          <h1 className="mt-4 max-w-3xl text-3xl font-black leading-tight sm:text-5xl">
             วิ่งสู่ดอย
             <span className="block text-gold-400">CMU MARATHON 2026</span>
           </h1>
-          <p className="mt-5 max-w-xl text-lg text-white/80">
+          <p className="mt-3 max-w-xl text-base text-white/85">
             ออกวิ่งบนเส้นทางเชิงดอยสุเทพ ท่ามกลางอากาศหนาวของเชียงใหม่
             พร้อมนักวิ่งกว่า 8,000 คนจากทั่วประเทศ
           </p>
 
-          <div className="mt-8 flex flex-wrap items-center gap-3">
+          <div className="mt-6 flex flex-wrap items-center gap-3">
             <Link
               href="/register"
               className="rounded-full bg-gold-400 px-8 py-3.5 font-bold text-cmu-900 shadow-xl shadow-gold-500/30 transition hover:scale-105 hover:bg-gold-500"
@@ -58,30 +167,100 @@ export default function Home() {
             </Link>
           </div>
 
-          <div className="mt-12">
-            <p className="mb-3 text-sm text-white/60">นับถอยหลังสู่วันแข่งขัน</p>
-            <Countdown />
+          {/* แถวล่างของ hero — นับถอยหลังชิดซ้าย ช่องทางติดตามชิดขวา */}
+          <div className="mt-10 flex flex-wrap items-end justify-between gap-6">
+            <div>
+              <p className="mb-3 text-sm text-white/70">
+                นับถอยหลังสู่วันแข่งขัน
+              </p>
+              <Countdown />
+            </div>
+
+            {/* ลิงก์ออกนอกเว็บ ใส่ rel="noreferrer" กันหน้าปลายทางเข้าถึง
+                window.opener ของเรา */}
+            <div className="flex items-center gap-3">
+              <a
+                href="https://www.facebook.com/share/19eKfrSCAz/?mibextid=wwXIfr"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="เพจ Facebook ของ CMU Marathon (เปิดหน้าต่างใหม่)"
+                title="Facebook"
+                className="grid h-11 w-11 place-items-center rounded-full border border-white/25 bg-white/10 text-white backdrop-blur transition hover:scale-110 hover:border-white/50 hover:bg-white/20"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  className="h-5 w-5"
+                  aria-hidden="true"
+                >
+                  <path d="M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06c0 5.02 3.66 9.18 8.44 9.94v-7.03H7.9v-2.9h2.54V9.85c0-2.52 1.5-3.91 3.77-3.91 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.78-1.63 1.57v1.89h2.78l-.44 2.9h-2.34V22c4.78-.76 8.44-4.92 8.44-9.94z" />
+                </svg>
+              </a>
+              <a
+                href="https://www.cmu-marathon.com/?lang=th"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="เว็บไซต์ทางการ cmu-marathon.com (เปิดหน้าต่างใหม่)"
+                title="เว็บไซต์ทางการ"
+                className="grid h-11 w-11 place-items-center rounded-full border border-white/25 bg-white/10 text-white backdrop-blur transition hover:scale-110 hover:border-white/50 hover:bg-white/20"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  className="h-5 w-5"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M3 12h18M12 3c2.5 2.7 3.8 5.8 3.8 9S14.5 18.3 12 21c-2.5-2.7-3.8-5.8-3.8-9S9.5 5.7 12 3z" />
+                </svg>
+              </a>
+            </div>
           </div>
         </div>
       </section>
 
       {/* ---------- ทำไมต้องมาวิ่ง ---------- */}
       <Reveal>
-        <section className="mx-auto max-w-6xl px-4 py-16">
-          <h2 className="text-3xl font-extrabold text-cmu-900">
-            ทำไมนักวิ่งถึงไม่ควรพลาด
-          </h2>
-          <div className="mt-8 grid gap-6 md:grid-cols-3">
-            {HIGHLIGHTS.map((h) => (
-              <div
-                key={h.title}
-                className="rounded-2xl border border-cmu-100 bg-white p-6 transition hover:-translate-y-1 hover:shadow-xl hover:shadow-cmu-100"
-              >
-                <span className="text-3xl">{h.icon}</span>
-                <h3 className="mt-3 text-lg font-bold text-cmu-900">{h.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-cmu-900/65">{h.text}</p>
-              </div>
-            ))}
+        <section className="bg-white">
+          <div className="mx-auto max-w-6xl px-4 py-16">
+            <h2 className="text-2xl font-extrabold break-words text-cmu-900 sm:text-3xl">
+              ทำไมนักวิ่งถึงไม่ควรพลาด
+            </h2>
+            <div className="mt-8 grid gap-6 md:grid-cols-3">
+              {HIGHLIGHTS.map((h, i) => (
+                <Reveal key={h.title} delay={i * 90} className="h-full">
+                  <div className="group relative h-full overflow-hidden rounded-2xl border border-cmu-100 bg-white p-6 transition hover:-translate-y-1 hover:shadow-xl hover:shadow-cmu-100">
+                    {/* ภาพประกอบ — alt ว่างเพราะเป็นของตกแต่ง ไม่ใช่เนื้อหา
+                    ใช้ next/image เพื่อให้ย่อขนาดและแปลงเป็น WebP ให้อัตโนมัติ
+                    (ไฟล์ต้นฉบับเป็น PNG ขนาดราว 1 MB) */}
+                    <Image
+                      src={h.image}
+                      alt=""
+                      fill
+                      sizes="(min-width: 768px) 33vw, 100vw"
+                      className="pointer-events-none select-none object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                    {/* ฝ้าขาวไล่จากมุมบนซ้าย กันไม่ให้ข้อความจมไปกับภาพ */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0  from-white via-white/85 to-white/35"
+                    />
+
+                    <div className="relative">
+                      <span className="text-3xl">{h.icon}</span>
+                      <h3 className="mt-3 text-lg font-bold text-cmu-900">
+                        {h.title}
+                      </h3>
+                      <p className="mt-2 text-sm leading-relaxed text-cmu-900/70">
+                        {h.text}
+                      </p>
+                    </div>
+                  </div>
+                </Reveal>
+              ))}
+            </div>
           </div>
         </section>
       </Reveal>
@@ -91,38 +270,78 @@ export default function Home() {
         <section className="bg-cmu-50/60 py-16">
           <div className="mx-auto max-w-6xl px-4">
             <div className="flex flex-wrap items-end justify-between gap-3">
-              <h2 className="text-3xl font-extrabold text-cmu-900">ประเภทการแข่งขัน</h2>
-              <Link href="/categories" className="text-sm font-semibold text-cmu-600 hover:underline">
+              <h2 className="text-2xl font-extrabold break-words text-cmu-900 sm:text-3xl">
+                ประเภทการแข่งขัน
+              </h2>
+              <Link
+                href="/categories"
+                className="text-sm font-semibold text-cmu-600 hover:underline"
+              >
                 ดูรายละเอียดรุ่นอายุทั้งหมด →
               </Link>
             </div>
 
             <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {CATEGORIES.map((c) => (
-                <div
-                  key={c.code}
-                  className="group flex flex-col rounded-2xl bg-white p-6 shadow-sm ring-1 ring-cmu-100 transition hover:-translate-y-1 hover:shadow-xl"
-                >
-                  <p className="text-3xl font-black text-cmu-600 group-hover:text-gold-500">
-                    {c.distance}
-                  </p>
-                  <p className="mt-1 font-bold text-cmu-900">{c.name}</p>
-                  <ul className="mt-4 space-y-1.5 text-sm text-cmu-900/65">
-                    <li>ปล่อยตัว {c.startTime} น.</li>
-                    <li>Cut-off {c.cutoff}</li>
-                    <li>อายุขั้นต่ำ {c.minAge} ปี</li>
-                  </ul>
-                  <p className="mt-4 text-2xl font-extrabold text-cmu-900">
-                    {c.price.onsite.toLocaleString()}
-                    <span className="text-sm font-normal text-cmu-900/50"> บาท</span>
-                  </p>
-                  <Link
-                    href={`/register?category=${c.code}`}
-                    className="mt-4 rounded-lg bg-cmu-600 py-2.5 text-center text-sm font-bold text-white transition hover:bg-cmu-700"
+              {CATEGORIES.map((c, i) => (
+                <Reveal key={c.code} delay={i * 90} className="h-full">
+                  <div
+                    className={`group relative flex h-full flex-col overflow-hidden rounded-2xl bg-white p-6 shadow-sm ring-1 ring-cmu-100 transition duration-300 hover:-translate-y-1 hover:shadow-xl ${
+                      CATEGORY_THEME[c.code].ring
+                    }`}
                   >
-                    เลือกรุ่นนี้
-                  </Link>
-                </div>
+                    {/* สัญลักษณ์ประจำระยะทาง เป็นลายน้ำมุมขวาล่าง
+                      alt ว่างเพราะเป็นของตกแต่ง ข้อมูลจริงอยู่ในข้อความอยู่แล้ว */}
+                    <Image
+                      src={CATEGORY_BG[c.code]}
+                      alt=""
+                      fill
+                      sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+                      className="pointer-events-none select-none object-contain object-right-bottom opacity-70 transition duration-500 group-hover:scale-105 group-hover:opacity-100 sm:object-cover sm:object-center"
+                    />
+                    {/* ฝ้าขาวไล่จากมุมบนซ้าย กันตัวเลขระยะทางและรายการต่าง ๆ จมไปกับภาพ
+                      ตอน hover ให้ฝ้าจางหายไป เพื่อให้เห็นภาพเต็ม ๆ */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white via-white/85 transition-opacity duration-300 group-hover:opacity-0"
+                    />
+                    {/* สีประจำประเภท โผล่มาตอน hover
+                      ต้องวางทับภาพและใช้ mix-blend-multiply ไม่ใช่วางไว้ข้างล่าง
+                      เพราะภาพกาง object-cover เต็มใบ พื้นขาวของภาพจะบังสีจนมองไม่เห็น
+                      multiply ทำให้สีซึมผ่านส่วนที่ขาวโดยไม่ไปกลบตัวสัญลักษณ์ */}
+                    <div
+                      aria-hidden="true"
+                      className={`pointer-events-none absolute inset-0 opacity-0 mix-blend-multiply transition-opacity duration-300 group-hover:opacity-100 ${
+                        CATEGORY_THEME[c.code].tint
+                      }`}
+                    />
+
+                    {/* ต้องคง flex flex-col ไว้ที่ตัวห่อด้วย ไม่งั้นโครงเดิมของการ์ดจะขาด */}
+                    <div className="relative flex flex-1 flex-col">
+                      <p className="text-3xl font-black text-cmu-600 group-hover:text-gold-500">
+                        {c.distance}
+                      </p>
+                      <p className="mt-1 font-bold text-cmu-900">{c.name}</p>
+                      <ul className="mt-4 space-y-1.5 text-sm text-cmu-900/65">
+                        <li>ปล่อยตัว {c.startTime} น.</li>
+                        <li>Cut-off {c.cutoff}</li>
+                        <li>อายุขั้นต่ำ {c.minAge} ปี</li>
+                      </ul>
+                      <p className="mt-4 text-2xl font-extrabold text-cmu-900">
+                        {c.price.onsite.toLocaleString()}
+                        <span className="text-sm font-normal text-cmu-900/50">
+                          {" "}
+                          บาท
+                        </span>
+                      </p>
+                      <Link
+                        href={`/register?category=${c.code}`}
+                        className="mt-4 rounded-lg bg-cmu-600 py-2.5 text-center text-sm font-bold text-white transition hover:bg-cmu-700"
+                      >
+                        เลือกรุ่นนี้
+                      </Link>
+                    </div>
+                  </div>
+                </Reveal>
               ))}
             </div>
           </div>
@@ -132,24 +351,22 @@ export default function Home() {
       {/* ---------- ข้อมูลสำคัญสำหรับนักวิ่ง ---------- */}
       <Reveal>
         <section className="mx-auto max-w-6xl px-4 py-16">
-          <h2 className="text-3xl font-extrabold text-cmu-900">ข้อมูลสำคัญสำหรับนักวิ่ง</h2>
-          <div className="mt-8 grid gap-6 lg:grid-cols-3">
-            <div className="lg:col-span-2 grid gap-4 sm:grid-cols-2">
-              {[
-                ["📍 จุดปล่อยตัว", "ลานสังคีต หน้าอ่างแก้ว มหาวิทยาลัยเชียงใหม่"],
-                ["🎽 รับ BIB และเสื้อ", "11-12 ธ.ค. 2569 เวลา 09:00-19:00 น. ณ หอประชุม มช."],
-                ["💧 จุดบริการน้ำ", "ทุก 2.5 กม. พร้อมเกลือแร่ทุก 5 กม."],
-                ["🚑 หน่วยแพทย์", "5 จุดตลอดเส้นทาง + รถพยาบาลประจำการ"],
-                ["🅿️ ที่จอดรถ", "อาคารจอดรถ มช. รองรับ 1,200 คัน ฟรี"],
-                ["🏆 ถ้วยรางวัล", "Overall 1-5 และรางวัลตามรุ่นอายุทุกรุ่น"],
-              ].map(([title, text]) => (
-                <div key={title} className="rounded-xl border border-cmu-100 p-5">
-                  <p className="font-bold text-cmu-900">{title}</p>
-                  <p className="mt-1 text-sm text-cmu-900/65">{text}</p>
-                </div>
-              ))}
+          <h2 className="text-2xl font-extrabold break-words text-cmu-900 sm:text-3xl">
+            ข้อมูลสำคัญสำหรับนักวิ่ง
+          </h2>
+          {/* bento — แถวบน: การ์ดสไลด์ของรางวัล (กว้าง 2 ช่อง) + สภาพอากาศ
+              แถวล่าง: 3 การ์ดข้อมูลย่อ ที่กดดูรายละเอียดเพิ่มเติมได้ */}
+          <div className="mt-8 grid gap-5 lg:grid-cols-3 ">
+            <div className="lg:col-span-2">
+              <RewardCarousel />
             </div>
             <WeatherCard />
+
+            {RUNNER_INFO.map((info, i) => (
+              <Reveal key={info.label} delay={i * 90} className="h-full">
+                <InfoModalCard {...info} />
+              </Reveal>
+            ))}
           </div>
         </section>
       </Reveal>
@@ -157,18 +374,29 @@ export default function Home() {
       {/* ---------- CTA ---------- */}
       <Reveal>
         <section className="mx-auto max-w-6xl px-4 pb-8">
-          <div className="rounded-3xl bg-gradient-to-r from-cmu-700 to-cmu-500 px-8 py-12 text-center text-white">
-            <h2 className="text-3xl font-extrabold">พร้อมออกสตาร์ทแล้วหรือยัง?</h2>
-            <p className="mx-auto mt-3 max-w-lg text-white/80">
-              ค่าสมัครช่วง Early Bird เหลือถึง 30 กันยายน 2569 เท่านั้น
-              สมัครวันนี้รับ Virtual BIB ทันทีหลังลงทะเบียน
-            </p>
-            <Link
-              href="/register"
-              className="mt-7 inline-block rounded-full bg-gold-400 px-10 py-3.5 font-bold text-cmu-900 transition hover:scale-105"
-            >
-              ลงทะเบียนวิ่ง
-            </Link>
+          <div className="relative overflow-hidden rounded-3xl px-5 py-10 bg-cmu-900/70 text-center text-white sm:px-8 sm:py-12">
+            {/* ฝ้าเข้มแบบเรียบ ไม่ใช่ไล่ระดับ เพราะข้อความอยู่กึ่งกลาง
+                จึงต้องคุมความสว่างให้เท่ากันทั้งผืน ไม่งั้นบางคำจะจมภาพ */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-cmu-900/45"
+            />
+
+            <div className="relative">
+              <h2 className="text-2xl font-extrabold break-words sm:text-3xl">
+                พร้อมออกสตาร์ทแล้วหรือยัง?
+              </h2>
+              <p className="mx-auto mt-3 max-w-lg text-white/85">
+                ค่าสมัครช่วง Early Bird เหลือถึง 30 กันยายน 2569 เท่านั้น
+                สมัครวันนี้รับ Virtual BIB ทันทีหลังลงทะเบียน
+              </p>
+              <Link
+                href="/register"
+                className="mt-7 inline-block rounded-full bg-gold-400 px-10 py-3.5 font-bold text-cmu-900 shadow-xl shadow-cmu-900/30 transition hover:scale-105 hover:bg-gold-500"
+              >
+                ลงทะเบียนวิ่ง
+              </Link>
+            </div>
           </div>
         </section>
       </Reveal>

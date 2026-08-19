@@ -1,4 +1,5 @@
 import { CATEGORIES } from "@/lib/categories";
+import Reveal from "@/components/Reveal";
 
 export const metadata = { title: "เส้นทางวิ่ง | CMU Marathon 2026" };
 
@@ -16,10 +17,13 @@ const CHECKPOINTS = [
 export default function CoursePage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-12">
-      <h1 className="text-3xl font-extrabold text-cmu-900">เส้นทางวิ่ง</h1>
-      <p className="mt-2 text-cmu-900/60">
-        เส้นทางวัดระยะตามมาตรฐาน พร้อมจุดบริการน้ำทุก 2.5 กม. และหน่วยแพทย์ 5 จุด
-      </p>
+      <Reveal>
+        <h1 className="text-3xl font-extrabold text-cmu-900">เส้นทางวิ่ง</h1>
+        <p className="mt-2 text-cmu-900/60">
+          เส้นทางวัดระยะตามมาตรฐาน พร้อมจุดบริการน้ำทุก 2.5 กม. และหน่วยแพทย์ 5
+          จุด
+        </p>
+      </Reveal>
 
       {/* TODO: ทีมงานแทนที่ด้วยแผนที่จริง (Leaflet / Google Maps embed) */}
       <div className="mt-8 grid h-64 place-items-center rounded-2xl border-2 border-dashed border-cmu-200 bg-cmu-50 text-cmu-900/40">
@@ -27,22 +31,32 @@ export default function CoursePage() {
       </div>
 
       <div className="mt-10 grid gap-4 sm:grid-cols-4">
-        {CATEGORIES.map((c) => (
-          <div key={c.code} className="rounded-xl border border-cmu-100 p-4 text-center">
-            <p className="text-xl font-extrabold text-cmu-600">{c.distance}</p>
-            <p className="text-sm text-cmu-900/60">{c.name}</p>
-            <p className="mt-2 text-xs text-cmu-900/50">Cut-off {c.cutoff}</p>
-          </div>
+        {CATEGORIES.map((c, i) => (
+          <Reveal key={c.code} delay={i * 70} className="h-full">
+            <div className="h-full rounded-xl border border-cmu-100 bg-white/70 p-4 text-center">
+              <p className="text-xl font-extrabold text-cmu-600">
+                {c.distance}
+              </p>
+              <p className="text-sm text-cmu-900/60">{c.name}</p>
+              <p className="mt-2 text-xs text-cmu-900/50">Cut-off {c.cutoff}</p>
+            </div>
+          </Reveal>
         ))}
       </div>
 
-      <h2 className="mt-12 text-xl font-bold text-cmu-900">จุดสำคัญตลอดเส้นทาง</h2>
+      <h2 className="mt-12 text-xl font-bold text-cmu-900">
+        จุดสำคัญตลอดเส้นทาง
+      </h2>
       <ol className="mt-5 border-l-2 border-cmu-100 pl-6">
-        {CHECKPOINTS.map((c) => (
+        {CHECKPOINTS.map((c, i) => (
           <li key={c.km} className="relative pb-6">
-            <span className="absolute -left-[31px] top-1 grid h-4 w-4 place-items-center rounded-full bg-cmu-600 ring-4 ring-white" />
-            <p className="font-mono text-sm font-bold text-cmu-600">กม. {c.km}</p>
-            <p className="text-cmu-900/75">{c.place}</p>
+            <Reveal delay={i * 55}>
+              <span className="absolute -left-[31px] top-1 grid h-4 w-4 place-items-center rounded-full bg-cmu-600 ring-4 ring-white" />
+              <p className="font-mono text-sm font-bold text-cmu-600">
+                กม. {c.km}
+              </p>
+              <p className="text-cmu-900/75">{c.place}</p>
+            </Reveal>
           </li>
         ))}
       </ol>

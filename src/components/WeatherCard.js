@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Loader from "./Loader";
 
 // แปลง WMO weather code -> ข้อความภาษาไทย + ไอคอน
 const WMO = {
@@ -36,22 +37,30 @@ export default function WeatherCard() {
   if (error) return null;
 
   const code = data?.current?.weather_code;
-  const [text, icon] = WMO[code] || ["กำลังโหลด...", "⏳"];
+  const [text, icon] = WMO[code] || ["ไม่ทราบสภาพอากาศ", "🌡️"];
 
   return (
     <div className="rounded-2xl border border-cmu-100 bg-white p-5 shadow-sm">
       <p className="text-xs font-semibold uppercase tracking-wider text-cmu-500">
         สภาพอากาศเส้นทางวิ่ง
       </p>
-      <div className="mt-3 flex items-center gap-4">
-        <span className="text-4xl">{icon}</span>
-        <div>
-          <p className="text-2xl font-extrabold text-cmu-900">
-            {data ? `${Math.round(data.current.temperature_2m)}°C` : "--°C"}
-          </p>
-          <p className="text-sm text-cmu-900/60">{text}</p>
+      {/* ระหว่างรอข้อมูลจาก Open-Meteo แสดงตัวโหลดแทนตัวเลขหลอก
+          ผู้ใช้จะได้ไม่เข้าใจผิดว่าอุณหภูมิคือ --°C จริง ๆ */}
+      {!data ? (
+        <div className="py-6">
+          <Loader size="sm" label="กำลังดึงข้อมูลสภาพอากาศ..." />
         </div>
-      </div>
+      ) : (
+        <div className="mt-3 flex items-center gap-4">
+          <span className="text-4xl">{icon}</span>
+          <div>
+            <p className="text-2xl font-extrabold text-cmu-900">
+              {`${Math.round(data.current.temperature_2m)}°C`}
+            </p>
+            <p className="text-sm text-cmu-900/60">{text}</p>
+          </div>
+        </div>
+      )}
       {data && (
         <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-cmu-50 pt-3 text-sm">
           <div>

@@ -7,8 +7,14 @@ import { readDB, updateDB } from "@/lib/db";
 import { nextBib } from "@/lib/bib";
 import { validateRegistration } from "@/lib/validation";
 import { getCategory, resolveAgeGroup } from "@/lib/categories";
+import { requireAdmin } from "@/lib/auth";
 
 export async function GET(request) {
+  // รายชื่อผู้สมัครทั้งหมดเป็นข้อมูลส่วนบุคคล เปิดให้เฉพาะเจ้าหน้าที่
+  // (ส่วน POST ด้านล่างต้องเปิดสาธารณะ เพราะเป็นการสมัครของนักวิ่งเอง)
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   const { searchParams } = new URL(request.url);
   const q = (searchParams.get("q") || "").trim().toLowerCase();
   const category = searchParams.get("category") || "";

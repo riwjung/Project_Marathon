@@ -3,8 +3,13 @@
 import { NextResponse } from "next/server";
 import { readDB } from "@/lib/db";
 import { CATEGORIES } from "@/lib/categories";
+import { requireAdmin } from "@/lib/auth";
 
 export async function GET() {
+  // ยอดผู้สมัครและรายได้เป็นข้อมูลภายใน เปิดให้เฉพาะเจ้าหน้าที่
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   const db = await readDB();
   const runners = db.runners;
 

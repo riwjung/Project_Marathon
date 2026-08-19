@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import VirtualBib from "./VirtualBib";
+import Loader from "./Loader";
 import { getCategory } from "@/lib/categories";
 
 export default function BibLookup() {
@@ -57,7 +58,7 @@ export default function BibLookup() {
       </form>
 
       <div className="mt-10">
-        {state === "loading" && <p className="text-center text-cmu-900/50">กำลังค้นหา...</p>}
+        {state === "loading" && <Loader label="กำลังค้นหา..." />}
         {state === "notfound" && (
           <p className="rounded-xl bg-red-50 px-4 py-3 text-center text-red-700">
             ไม่พบหมายเลข BIB นี้ในระบบ กรุณาตรวจสอบอีกครั้ง
