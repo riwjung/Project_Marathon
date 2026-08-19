@@ -88,30 +88,43 @@ body::before {
     drop-shadow(0 2px 4px rgba(28, 8, 42, 0.35));
 }
 
-/* ตัวโหลด — หยดสามหยดที่ผุดขึ้นไล่กันเป็นจังหวะ */
-.loader-blob {
-  animation: loader-blob 1.5s infinite ease-in-out;
-  transform: scale(0);
+/* ตัวโหลดหลัก — คลื่นน้ำกระเพื่อมในวงกลม (พอร์ตจากดีไซน์ Figma)
+   คลื่นสองชั้นเลื่อนแนวนอนคนละความเร็วและคนละทิศ ทำให้ผิวน้ำดูไม่ซ้ำรอบ */
+@keyframes loader-wave-a {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-215px);
+  }
 }
-.loader-blob:nth-child(1) {
-  animation-delay: -0.4s;
+@keyframes loader-wave-b {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(232px);
+  }
 }
-.loader-blob:nth-child(2) {
-  animation-delay: -0.25s;
-}
-.loader-blob:nth-child(3) {
-  animation-delay: -0.1s;
+/* ระดับน้ำขยับขึ้นลงเบา ๆ ให้รู้สึกว่ากำลังทำงานอยู่ ไม่ใช่ภาพนิ่ง */
+@keyframes loader-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
 }
 
-@keyframes loader-blob {
-  0%,
-  80%,
-  100% {
-    transform: scale(0);
-  }
-  40% {
-    transform: scale(0.8);
-  }
+.loader-wave-a {
+  animation: loader-wave-a 3s linear infinite;
+}
+.loader-wave-b {
+  animation: loader-wave-b 4.5s linear infinite;
+}
+.loader-bob {
+  animation: loader-bob 2.6s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -125,11 +138,15 @@ body::before {
   html {
     scroll-behavior: auto;
   }
-  /* ผู้ที่ตั้งค่าลดการเคลื่อนไหวจะเห็นหยดทั้งสามค้างไว้เฉย ๆ
-     ยังสื่อว่ากำลังโหลดอยู่ โดยไม่มีอะไรกะพริบ */
-  .loader-blob {
+  /* ตัวโหลดยังต้องขยับ ไม่งั้นสื่อไม่ได้ว่าระบบกำลังทำงาน
+     แต่ชะลอให้ช้าลงมากและตัดการกระเพื่อมขึ้นลงออก เหลือแค่ไหลเรียบ ๆ */
+  .loader-wave-a {
+    animation-duration: 9s;
+  }
+  .loader-wave-b {
+    animation-duration: 13s;
+  }
+  .loader-bob {
     animation: none;
-    transform: scale(0.7);
-    opacity: 0.55;
   }
 }
