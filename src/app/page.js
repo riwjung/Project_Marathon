@@ -15,6 +15,7 @@ const RUNNER_INFO = [
     title: "ลานสังคีต",
     accent: "หน้าอ่างแก้ว",
     summary: "ปล่อยตัวหน้าอ่างแก้ว มีจุดบริการน้ำทุก 2.5 กม. ตลอดเส้นทาง",
+    image: "/runner_info/start-area1.png",
     details: [
       {
         k: "จุดปล่อยตัวและเส้นชัย",
@@ -39,6 +40,7 @@ const RUNNER_INFO = [
     title: "หน่วยแพทย์",
     accent: "5 จุด",
     summary: "หน่วยแพทย์ 5 จุดตลอดเส้นทาง พร้อมรถพยาบาลประจำการตลอดการแข่งขัน",
+    image: "/runner_info/safety1.png",
     details: [
       {
         k: "จุดปฐมพยาบาล",
@@ -63,6 +65,7 @@ const RUNNER_INFO = [
     title: "ที่จอดรถ",
     accent: "ฟรี 1,200 คัน",
     summary: "อาคารจอดรถมหาวิทยาลัยเชียงใหม่ รองรับ 1,200 คัน ไม่มีค่าใช้จ่าย",
+    image: "/runner_info/parking1.png",
     details: [
       {
         k: "อาคารจอดรถ",
