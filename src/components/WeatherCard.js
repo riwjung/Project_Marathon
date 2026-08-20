@@ -38,44 +38,71 @@ export default function WeatherCard() {
 
   const code = data?.current?.weather_code;
   const [text, icon] = WMO[code] || ["ไม่ทราบสภาพอากาศ", "🌡️"];
+  const updatedTime = data?.current?.time?.split("T")[1]?.slice(0, 5);
 
   return (
-    <div className="rounded-2xl border border-cmu-100 bg-white p-5 shadow-sm">
-      <p className="text-xs font-semibold uppercase tracking-wider text-cmu-500">
-        สภาพอากาศเส้นทางวิ่ง
-      </p>
+    <div className="relative flex h-full flex-col overflow-hidden rounded-2xl border border-cmu-100 bg-white p-4 shadow-[0_10px_28px_rgba(85,27,118,0.09)] sm:p-5">
+      <div
+        aria-hidden="true"
+        className="absolute -top-14 -right-12 h-28 w-28 rounded-full bg-cmu-50"
+      />
+      <div className="relative flex items-center justify-between gap-3">
+        <p className="text-xs font-semibold uppercase tracking-wider text-cmu-500">
+          สภาพอากาศเส้นทางวิ่ง
+        </p>
+        <span
+          aria-hidden="true"
+          className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-cmu-50 text-lg ring-1 ring-cmu-100"
+        >
+          🌤️
+        </span>
+      </div>
       {/* ระหว่างรอข้อมูลจาก Open-Meteo แสดงตัวโหลดแทนตัวเลขหลอก
           ผู้ใช้จะได้ไม่เข้าใจผิดว่าอุณหภูมิคือ --°C จริง ๆ */}
       {!data ? (
-        <div className="py-6">
+        <div className="grid flex-1 place-items-center py-7">
           <Loader size="sm" label="กำลังดึงข้อมูลสภาพอากาศ..." />
         </div>
       ) : (
-        <div className="mt-3 flex items-center gap-4">
-          <span className="text-4xl">{icon}</span>
-          <div>
-            <p className="text-2xl font-extrabold text-cmu-900">
-              {`${Math.round(data.current.temperature_2m)}°C`}
-            </p>
-            <p className="text-sm text-cmu-900/60">{text}</p>
+        <div className="relative flex flex-1 flex-col">
+          <div className="flex flex-1 items-center gap-4 py-4">
+            <span className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-cmu-50 text-4xl ring-1 ring-cmu-100 sm:h-18 sm:w-18 sm:text-5xl">
+              {icon}
+            </span>
+            <div>
+              <p className="text-3xl font-black tracking-tight text-cmu-900 sm:text-4xl">
+                {`${Math.round(data.current.temperature_2m)}°C`}
+              </p>
+              <p className="mt-0.5 text-sm font-medium text-cmu-900/55">
+                {text}
+              </p>
+            </div>
           </div>
+
+          <dl className="grid grid-cols-2 gap-3 text-sm">
+            <div className="rounded-xl bg-cmu-50/70 p-3 ring-1 ring-inset ring-cmu-100">
+              <dt className="text-xs font-medium text-cmu-900/50">ความชื้น</dt>
+              <dd className="mt-0.5 text-lg font-extrabold text-cmu-900">
+                {data.current.relative_humidity_2m}
+                <span className="ml-0.5 text-xs font-medium text-cmu-900/45">%</span>
+              </dd>
+            </div>
+            <div className="rounded-xl bg-cmu-50/70 p-3 ring-1 ring-inset ring-cmu-100">
+              <dt className="text-xs font-medium text-cmu-900/50">ความเร็วลม</dt>
+              <dd className="mt-0.5 text-lg font-extrabold text-cmu-900">
+                {data.current.wind_speed_10m}{" "}
+                <span className="text-[11px] font-medium text-cmu-900/45">
+                  กม./ชม.
+                </span>
+              </dd>
+            </div>
+          </dl>
         </div>
       )}
-      {data && (
-        <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-cmu-50 pt-3 text-sm">
-          <div>
-            <dt className="text-cmu-900/50">ความชื้น</dt>
-            <dd className="font-semibold">{data.current.relative_humidity_2m}%</dd>
-          </div>
-          <div>
-            <dt className="text-cmu-900/50">ความเร็วลม</dt>
-            <dd className="font-semibold">{data.current.wind_speed_10m} กม./ชม.</dd>
-          </div>
-        </dl>
-      )}
-      <p className="mt-3 text-[11px] text-cmu-900/40">
-        ข้อมูลจาก Open-Meteo API · มหาวิทยาลัยเชียงใหม่
-      </p>
+      <div className="relative mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-cmu-50 pt-3 text-[10px] text-cmu-900/40">
+        <p>ข้อมูลจาก Open-Meteo API · มหาวิทยาลัยเชียงใหม่</p>
+        {updatedTime && <p>อัปเดตล่าสุด {updatedTime} น.</p>}
+      </div>
     </div>
   );
 }

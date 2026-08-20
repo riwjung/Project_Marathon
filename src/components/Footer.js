@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export default function Footer() {
   return (
-    <footer className="mt-24 bg-cmu-900 text-cmu-100">
+    <footer className="relative z-10 mt-24 bg-cmu-900 text-cmu-100">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 md:grid-cols-3">
         <div>
           <p className="text-lg font-extrabold text-white">CMU MARATHON 2026</p>
