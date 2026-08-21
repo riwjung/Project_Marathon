@@ -44,6 +44,20 @@
 | `24-admin-badge.png` | `/` | หน้าแรกขณะเข้าสู่ระบบแล้ว → **badge ADMIN สีทองข้างปุ่มสมัครวิ่ง** |
 | `25-sitemap-infographic.png` | — | ภาพ sitemap ที่สร้างจาก `docs/prompts/sitemap-infographic-prompt.md` |
 
+## ภาพสำหรับคู่มือ Design System — ถ่ายให้แล้ว ไม่ต้องทำซ้ำ
+
+ภาพชุด `ds-*.png` ใน `docs/images/` ถ่ายด้วย headless Chrome ไว้แล้ว
+ใช้ประกอบ `docs/design-system.html` ไม่เกี่ยวกับรายการ 25 ภาพด้านบน
+
+| ไฟล์ | เนื้อหา |
+|---|---|
+| `ds-hero.png` | ส่วน hero หน้าแรก |
+| `ds-cards.png` | การ์ดประเภทการแข่งขัน 4 ใบ |
+| `ds-bento.png` | bento grid ข้อมูลสำคัญ |
+| `ds-categories.png` | การ์ดหน้า /categories |
+| `ds-form.png` | ฟอร์มลงทะเบียน |
+| `ds-mobile.png` | หน้าแรกที่ความกว้าง 390px |
+
 ## หมายเหตุ
 
 - ภาพที่ทำเครื่องหมายตัวหนาเป็นภาพที่แสดงว่าระบบทำตามข้อกำหนดของโจทย์ได้จริง
