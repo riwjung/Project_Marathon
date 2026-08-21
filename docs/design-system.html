@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Design System — CMU Marathon 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  /* ค่าสีทั้งหมดคัดลอกมาจาก src/app/globals.css ตรง ๆ ไม่ได้ import
+     ถ้าแก้สีในโปรเจค ต้องมาแก้ที่นี่ด้วย */
+  :root {
+    --cmu-50: #f6f2fb;
+    --cmu-100: #ebe0f7;
+    --cmu-300: #b993e0;
+    --cmu-500: #7b2fa8;
+    --cmu-600: #6a2492;
+    --cmu-700: #551b76;
+    --cmu-900: #33104a;
+    --gold-400: #f5b731;
+    --gold-500: #e0a218;
+    --gold-700: #8f6410;
+    --brick-500: #c0553f;
+    --sage-500: #6b8f79;
+    --ink: #1c1421;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    margin: 0;
+    font-family: "Noto Sans Thai", system-ui, -apple-system, sans-serif;
+    color: var(--ink);
+    background: #eceaf2;
+    line-height: 1.6;
+  }
+
+  /* หนึ่ง .page = หนึ่งหน้ากระดาษ A4 แคปทีละหน้าไปใส่สไลด์ได้เลย */
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 8mm auto;
+    padding: 14mm 15mm;
+    background: #fff;
+    box-shadow: 0 2px 14px rgba(51, 16, 74, 0.14);
+  }
+
+  h1 { font-size: 30px; font-weight: 900; color: var(--cmu-900); margin: 0 0 6px; letter-spacing: -0.5px; }
+  h2 { font-size: 21px; font-weight: 800; color: var(--cmu-700); margin: 0 0 4px; }
+  h3 { font-size: 15px; font-weight: 700; color: var(--cmu-900); margin: 22px 0 8px; }
+  p  { margin: 0 0 10px; font-size: 13px; }
+  .lead { color: #5b5266; font-size: 13.5px; }
+  .kicker { font-size: 10.5px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: var(--gold-700); margin: 0 0 4px; }
+  .rule { height: 3px; width: 54px; background: var(--gold-400); border-radius: 2px; margin: 10px 0 18px; }
+  code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 11.5px; background: var(--cmu-50); padding: 1px 5px; border-radius: 4px; color: var(--cmu-700); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 11.5px; margin: 8px 0 14px; }
+  th { text-align: left; background: var(--cmu-100); color: var(--cmu-900); font-weight: 700; padding: 7px 9px; border-bottom: 2px solid var(--cmu-300); }
+  td { padding: 7px 9px; border-bottom: 1px solid var(--cmu-100); vertical-align: top; }
+  tr:nth-child(even) td { background: #faf8fd; }
+
+  .note { border-left: 4px solid var(--gold-400); background: #fffaf0; padding: 9px 12px; font-size: 12px; margin: 12px 0; }
+  .warn { border-left: 4px solid var(--brick-500); background: #fdf3f1; padding: 9px 12px; font-size: 12px; margin: 12px 0; }
+
+  /* ---- แถบสี ---- */
+  .swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; margin: 10px 0 6px; }
+  .sw { border: 1px solid var(--cmu-100); border-radius: 9px; overflow: hidden; }
+  .sw .chip { height: 54px; }
+  .sw .meta { padding: 6px 8px; font-size: 10px; line-height: 1.45; }
+  .sw .name { font-weight: 700; color: var(--cmu-900); font-size: 10.5px; }
+  .sw .hex { font-family: ui-monospace, Consolas, monospace; color: #6b6376; }
+
+  /* ---- ตัวอย่างตัวอักษร ---- */
+  .type-row { display: flex; align-items: baseline; gap: 14px; padding: 9px 0; border-bottom: 1px solid var(--cmu-100); }
+  .type-row .tag { flex: 0 0 128px; font-size: 10.5px; color: #6b6376; font-family: ui-monospace, Consolas, monospace; }
+
+  /* ---- component ---- */
+  .demo { border: 1px solid var(--cmu-100); border-radius: 11px; padding: 14px; margin: 8px 0 14px; background: #fff; }
+  .demo-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .btn { border: 0; border-radius: 999px; font-family: inherit; font-weight: 700; cursor: pointer; }
+  .btn-primary { background: var(--cmu-600); color: #fff; }
+  .btn-gold { background: var(--gold-400); color: var(--cmu-900); }
+  .btn-ghost { background: transparent; color: var(--cmu-700); border: 1px solid var(--cmu-300); }
+  .btn-sm { padding: 8px 16px; font-size: 12px; }
+  .btn-md { padding: 10px 24px; font-size: 13px; }
+  .btn-lg { padding: 14px 32px; font-size: 15px; }
+  .btn[disabled] { opacity: 0.4; cursor: not-allowed; }
+  .pill { border-radius: 999px; padding: 4px 12px; font-size: 12px; display: inline-block; }
+  .badge { border-radius: 999px; padding: 2px 10px; font-size: 11px; font-weight: 700; display: inline-block; }
+  .input { width: 100%; border: 1px solid var(--cmu-100); border-radius: 8px; padding: 9px 11px; font-family: inherit; font-size: 12.5px; }
+  .input.focused { border-color: var(--cmu-500); box-shadow: 0 0 0 3px var(--cmu-100); }
+
+  figure { margin: 0 0 14px; }
+  figure img { width: 100%; border: 1px solid var(--cmu-100); border-radius: 9px; display: block; }
+  figcaption { font-size: 11px; color: #6b6376; margin-top: 5px; }
+
+  @page { size: A4; margin: 0; }
+  @media print {
+    body { background: #fff; }
+    .page { margin: 0; box-shadow: none; page-break-after: always; min-height: auto; }
+    .page:last-child { page-break-after: auto; }
+    .demo, .swatches, table, figure { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ หน้า 1 : ปก ============ -->
+<section class="page">
+  <p class="kicker">Design System Manual</p>
+  <h1>CMU Marathon 2026</h1>
+  <div class="rule"></div>
+  <p class="lead">
+    คู่มือระบบการออกแบบของเว็บไซต์ CMU Marathon 2026 รวบรวมสี ตัวอักษร ระยะห่าง
+    ส่วนประกอบ และกฎการเคลื่อนไหวที่ใช้จริงในระบบ
+  </p>
+  <p class="lead">
+    รายวิชา 953712 Software Frontend Development · ภาคเรียนที่ 1/2569
+  </p>
+
+  <h3>หลักคิดเบื้องหลังจานสี</h3>
+  <table>
+    <tr><th style="width:22%">สี</th><th>เหตุผลที่เลือก</th></tr>
+    <tr><td><strong>ม่วง</strong></td><td>สีประจำมหาวิทยาลัยเชียงใหม่ ใช้เป็นสีหลักเพื่อผูกเว็บไซต์เข้ากับอัตลักษณ์ของสถาบัน</td></tr>
+    <tr><td><strong>ทอง</strong></td><td>สื่อถึงเหรียญรางวัลและความสำเร็จ ใช้เป็นสีรองสำหรับปุ่มที่ต้องการให้กด และจุดที่ต้องการเน้น</td></tr>
+  </table>
+
+  <h3>หลักการที่ยึดตลอดทั้งระบบ</h3>
+  <table>
+    <tr><th style="width:32%">หลักการ</th><th>ความหมายในทางปฏิบัติ</th></tr>
+    <tr><td>แหล่งความจริงเดียว</td><td>สีและฟอนต์ทั้งหมดประกาศไว้ที่ <code>src/app/globals.css</code> บล็อก <code>@theme</code> จุดเดียว</td></tr>
+    <tr><td>อ่านได้ก่อนสวย</td><td>ทุกคู่สีตัวอักษร-พื้นหลังต้องผ่านเกณฑ์ WCAG AA ก่อน จึงค่อยพิจารณาความสวยงาม</td></tr>
+    <tr><td>มือถือมาก่อน</td><td>เขียนสไตล์สำหรับจอเล็กเป็นค่าตั้งต้น แล้วจึงเพิ่มเงื่อนไขสำหรับจอใหญ่</td></tr>
+    <tr><td>เคลื่อนไหวอย่างมีเหตุผล</td><td>ทุกการเคลื่อนไหวต้องสื่อความสัมพันธ์ ไม่ใส่เพื่อความสวยอย่างเดียว</td></tr>
+  </table>
+
+  <div class="note">
+    <strong>ค่า contrast ทุกตัวในเอกสารนี้คำนวณจริง</strong> ด้วยสูตร relative luminance
+    ตามมาตรฐาน WCAG 2.1 ไม่ได้ประมาณด้วยสายตา สคริปต์คำนวณอยู่ในบันทึกการพัฒนา
+  </div>
+</section>
+
+<!-- ============ หน้า 2 : ระบบสี ============ -->
+<section class="page">
+  <p class="kicker">02</p>
+  <h2>ระบบสี</h2>
+  <div class="rule"></div>
+  <p class="lead">ทั้งระบบมี design token ด้านสี 12 ค่า แบ่งเป็น 3 กลุ่ม</p>
+
+  <h3>กลุ่มม่วง — สีหลัก</h3>
+  <div class="swatches">
+    <div class="sw"><div class="chip" style="background:var(--cmu-50)"></div><div class="meta"><div class="name">cmu-50</div><div class="hex">#f6f2fb</div>พื้นหลังส่วนที่แยกจากขาว</div></div>
+    <div class="sw"><div class="chip" style="background:var(--cmu-100)"></div><div class="meta"><div class="name">cmu-100</div><div class="hex">#ebe0f7</div>เส้นขอบการ์ดและตาราง</div></div>
+    <div class="sw"><div class="chip" style="background:var(--cmu-300)"></div><div class="meta"><div class="name">cmu-300</div><div class="hex">#b993e0</div>ขอบรอง วงแหวน focus</div></div>
+    <div class="sw"><div class="chip" style="background:var(--cmu-500)"></div><div class="meta"><div class="name">cmu-500</div><div class="hex">#7b2fa8</div>ขอบช่องกรอกตอน focus</div></div>
+    <div class="sw"><div class="chip" style="background:var(--cmu-600)"></div><div class="meta"><div class="name">cmu-600</div><div class="hex">#6a2492</div><strong>สีหลัก</strong> ปุ่มหลัก ตัวเลขเน้น</div></div>
+    <div class="sw"><div class="chip" style="background:var(--cmu-700)"></div><div class="meta"><div class="name">cmu-700</div><div class="hex">#551b76</div>hover ของปุ่มหลัก หัวข้อ</div></div>
+    <div class="sw"><div class="chip" style="background:var(--cmu-900)"></div><div class="meta"><div class="name">cmu-900</div><div class="hex">#33104a</div>ข้อความหลัก ส่วนท้าย</div></div>
+  </div>
+
+  <h3>กลุ่มทอง — สีรอง</h3>
+  <div class="swatches">
+    <div class="sw"><div class="chip" style="background:var(--gold-400)"></div><div class="meta"><div class="name">gold-400</div><div class="hex">#f5b731</div>ปุ่ม CTA ป้าย Virtual Run</div></div>
+    <div class="sw"><div class="chip" style="background:var(--gold-500)"></div><div class="meta"><div class="name">gold-500</div><div class="hex">#e0a218</div>hover ของปุ่มทอง</div></div>
+    <div class="sw"><div class="chip" style="background:var(--gold-700)"></div><div class="meta"><div class="name">gold-700</div><div class="hex">#8f6410</div><strong>ตัวอักษรสีทองเท่านั้น</strong></div></div>
+  </div>
+
+  <h3>กลุ่มสีประจำประเภทการแข่งขัน</h3>
+  <div class="swatches">
+    <div class="sw"><div class="chip" style="background:var(--brick-500)"></div><div class="meta"><div class="name">brick-500</div><div class="hex">#c0553f</div>Mini Marathon (รถแดง)</div></div>
+    <div class="sw"><div class="chip" style="background:var(--sage-500)"></div><div class="meta"><div class="name">sage-500</div><div class="hex">#6b8f79</div>Half Marathon (ช้าง)</div></div>
+  </div>
+
+  <h3>ค่า contrast บนพื้นขาว</h3>
+  <table>
+    <tr><th>Token</th><th>อัตราส่วน</th><th>ใช้เป็นตัวอักษรได้หรือไม่</th></tr>
+    <tr><td><code>cmu-900</code></td><td>15.98 : 1</td><td>ได้ทุกขนาด</td></tr>
+    <tr><td><code>cmu-700</code></td><td>11.64 : 1</td><td>ได้ทุกขนาด</td></tr>
+    <tr><td><code>cmu-600</code></td><td>9.21 : 1</td><td>ได้ทุกขนาด</td></tr>
+    <tr><td><code>cmu-500</code></td><td>7.46 : 1</td><td>ได้ทุกขนาด</td></tr>
+    <tr><td><code>gold-700</code></td><td>5.25 : 1</td><td>ได้ทุกขนาด</td></tr>
+    <tr><td><code>brick-500</code></td><td>4.55 : 1</td><td>ได้ทุกขนาด (ผ่านมาแบบเฉียดฉิว)</td></tr>
+    <tr><td><code>sage-500</code></td><td>3.60 : 1</td><td>ได้เฉพาะตัวใหญ่ ≥ 24px</td></tr>
+    <tr><td><code>cmu-300</code></td><td>2.53 : 1</td><td><strong>ไม่ได้</strong> ใช้เป็นพื้นหรือขอบเท่านั้น</td></tr>
+    <tr><td><code>gold-500</code></td><td>2.25 : 1</td><td><strong>ไม่ได้</strong></td></tr>
+    <tr><td><code>gold-400</code></td><td>1.79 : 1</td><td><strong>ไม่ได้</strong></td></tr>
+  </table>
+</section>
+
+<!-- ============ หน้า 3 : กฎสีทอง + สีประจำประเภท ============ -->
+<section class="page">
+  <p class="kicker">03</p>
+  <h2>กฎการใช้สีทอง</h2>
+  <div class="rule"></div>
+
+  <div class="warn">
+    <strong>ห้ามใช้ <code>gold-400</code> หรือ <code>gold-500</code> เป็นสีตัวอักษรบนพื้นอ่อน</strong><br />
+    ได้ contrast เพียง 1.79:1 และ 2.25:1 ซึ่งต่ำกว่าเกณฑ์ WCAG AA ที่กำหนดไว้ 4.5:1
+    สำหรับข้อความทั่วไป ผู้ที่มีสายตาเลือนรางจะอ่านไม่ออก
+  </div>
+
+  <div class="demo">
+    <p style="margin:0 0 8px; font-size:12px; color:#6b6376">เปรียบเทียบของจริง</p>
+    <p style="color: var(--gold-400); font-weight:700; font-size:15px; margin:0 0 4px">ทองอ่อน gold-400 — อ่านยากมาก (1.79:1) ห้ามใช้</p>
+    <p style="color: var(--gold-500); font-weight:700; font-size:15px; margin:0 0 4px">ทองกลาง gold-500 — ยังไม่ผ่านเกณฑ์ (2.25:1) ห้ามใช้</p>
+    <p style="color: var(--gold-700); font-weight:700; font-size:15px; margin:0">ทองเข้ม gold-700 — อ่านชัด ผ่านเกณฑ์ (5.25:1) ใช้ได้</p>
+  </div>
+
+  <p class="lead">
+    <code>gold-400</code> และ <code>gold-500</code> ยังใช้ได้ตามปกติเมื่อเป็น
+    <strong>พื้นหลัง</strong> เช่นปุ่ม CTA เพราะตัวอักษรบนปุ่มเป็น <code>cmu-900</code>
+    ซึ่งได้ contrast ถึง <strong>8.91 : 1</strong>
+  </p>
+
+  <div class="demo demo-row">
+    <button class="btn btn-gold btn-md">สมัครวิ่งเลย</button>
+    <span style="font-size:12px; color:#6b6376">พื้นทอง + ตัวอักษร cmu-900 = 8.91:1 ผ่านสบาย</span>
+  </div>
+
+  <h2 style="margin-top:26px">สีประจำประเภทการแข่งขัน</h2>
+  <div class="rule"></div>
+  <p class="lead">
+    การ์ดของแต่ละประเภทใช้สีที่ผูกกับสัญลักษณ์เชียงใหม่ที่เป็นภาพประกอบของการ์ดนั้น
+    ลดความสดลงจากสีจริงเพื่อให้อยู่ร่วมกับม่วง-ทองของแบรนด์ได้
+  </p>
+  <table>
+    <tr><th>ประเภท</th><th>สัญลักษณ์</th><th>Token</th><th style="width:16%">สี</th></tr>
+    <tr><td>Fun Run 5 กม.</td><td>วัดพระธาตุดอยสุเทพ</td><td><code>gold-400</code></td><td><span style="display:block;height:18px;border-radius:4px;background:var(--gold-400)"></span></td></tr>
+    <tr><td>Mini Marathon 10.5 กม.</td><td>รถแดง</td><td><code>brick-500</code></td><td><span style="display:block;height:18px;border-radius:4px;background:var(--brick-500)"></span></td></tr>
+    <tr><td>Half Marathon 21.1 กม.</td><td>ช้าง</td><td><code>sage-500</code></td><td><span style="display:block;height:18px;border-radius:4px;background:var(--sage-500)"></span></td></tr>
+    <tr><td>Marathon 42.195 กม.</td><td>ประตูท่าแพ</td><td><code>cmu-600</code></td><td><span style="display:block;height:18px;border-radius:4px;background:var(--cmu-600)"></span></td></tr>
+  </table>
+  <div class="note">
+    สีเหล่านี้ใช้เป็น <strong>พื้นหลังความทึบต่ำ</strong> (8–30%) และสีขอบเท่านั้น
+    ไม่ได้ใช้เป็นสีตัวอักษร จึงไม่ติดข้อจำกัดเรื่อง contrast
+    ค่าทั้งหมดรวมศูนย์อยู่ที่ <code>src/lib/categoryTheme.js</code>
+  </div>
+</section>
+
+<!-- ============ หน้า 4 : ตัวอักษร ============ -->
+<section class="page">
+  <p class="kicker">04</p>
+  <h2>ตัวอักษร</h2>
+  <div class="rule"></div>
+  <p class="lead">
+    ใช้ <strong>Noto Sans Thai</strong> ทั้งเว็บไซต์ เพราะรองรับอักขระไทยครบทุกน้ำหนัก
+    วางสระและวรรณยุกต์ได้ถูกตำแหน่ง และออกแบบมาสำหรับการอ่านบนหน้าจอโดยเฉพาะ
+    โหลดผ่าน <code>&lt;link&gt;</code> ใน <code>layout.js</code> พร้อม <code>display=swap</code>
+  </p>
+
+  <div class="demo">
+    <div class="type-row"><span class="tag">Hero · 48px · 900</span><span style="font-size:38px;font-weight:900;color:var(--cmu-900);line-height:1.15">วิ่งสู่ดอย</span></div>
+    <div class="type-row"><span class="tag">H1 · 30px · 800</span><span style="font-size:28px;font-weight:800;color:var(--cmu-900)">ประเภทการแข่งขัน</span></div>
+    <div class="type-row"><span class="tag">H2 · 24px · 800</span><span style="font-size:23px;font-weight:800;color:var(--cmu-700)">ข้อมูลสำคัญสำหรับนักวิ่ง</span></div>
+    <div class="type-row"><span class="tag">H3 · 18px · 700</span><span style="font-size:17px;font-weight:700;color:var(--cmu-900)">เส้นทางสวยที่สุดในเชียงใหม่</span></div>
+    <div class="type-row"><span class="tag">Body · 16px · 400</span><span style="font-size:15px;font-weight:400">วิ่งผ่านอ่างแก้ว เชิงดอยสุเทพ และถนนสายต้นไม้ในรั้วมหาวิทยาลัย</span></div>
+    <div class="type-row"><span class="tag">Small · 14px · 400</span><span style="font-size:13px;color:#5b5266">ปล่อยตัว 06:30 น. · Cut-off 1 ชม. 30 นาที</span></div>
+    <div class="type-row"><span class="tag">Caption · 12px · 600</span><span style="font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--gold-700)">รุ่นอายุ</span></div>
+  </div>
+
+  <h3>กฎการใช้ตัวอักษร</h3>
+  <table>
+    <tr><th style="width:30%">กฎ</th><th>เหตุผล</th></tr>
+    <tr><td>เนื้อความไม่ต่ำกว่า 14px</td><td>เล็กกว่านี้อ่านยากบนมือถือ และ iOS จะซูมหน้าเองเมื่อกดช่องกรอกที่ตัวอักษรเล็กกว่า 16px</td></tr>
+    <tr><td>ความสูงบรรทัด 1.5–1.75</td><td>ภาษาไทยมีสระบนและวรรณยุกต์ซ้อนกันสองชั้น ต้องการที่ว่างระหว่างบรรทัดมากกว่าภาษาอังกฤษ</td></tr>
+    <tr><td>หัวข้อบนมือถือลดหนึ่งขั้น</td><td>คำไทยตัดบรรทัดยากกว่าอังกฤษ หัวข้อตัวหนาใหญ่จะดันความกว้างจนหน้าล้น</td></tr>
+    <tr><td>ลำดับชั้นด้วยขนาดและน้ำหนัก</td><td>ไม่ใช้สีเป็นตัวบอกลำดับความสำคัญเพียงอย่างเดียว</td></tr>
+  </table>
+</section>
+
+<!-- ============ หน้า 5 : ระยะห่างและเลย์เอาต์ ============ -->
+<section class="page">
+  <p class="kicker">05</p>
+  <h2>ระยะห่างและเลย์เอาต์</h2>
+  <div class="rule"></div>
+
+  <h3>ความกว้างเนื้อหา</h3>
+  <table>
+    <tr><th style="width:26%">ค่า</th><th>ใช้ที่ไหน</th></tr>
+    <tr><td><code>max-w-6xl</code> (1152px)</td><td>หน้าแรก และส่วนที่มีการ์ดหลายคอลัมน์</td></tr>
+    <tr><td><code>max-w-5xl</code> (1024px)</td><td>หน้าประเภทการแข่งขัน</td></tr>
+    <tr><td><code>max-w-3xl</code> (768px)</td><td>หน้าที่เป็นเนื้อความยาว เช่น เกี่ยวกับงาน คำถามที่พบบ่อย</td></tr>
+    <tr><td><code>px-4</code> (16px)</td><td>ระยะขอบซ้าย-ขวาทุกหน้า ไม่เปลี่ยนตามขนาดจอ</td></tr>
+  </table>
+
+  <h3>จุดเปลี่ยนขนาดจอ</h3>
+  <table>
+    <tr><th>จุดเปลี่ยน</th><th>ความกว้าง</th><th>สิ่งที่เปลี่ยน</th></tr>
+    <tr><td><code>sm</code></td><td>640px</td><td>ชื่อแบรนด์บนแถบนำทางปรากฏ · ป้าย ADMIN แสดงข้อความ · การ์ด 2 คอลัมน์</td></tr>
+    <tr><td><code>md</code></td><td>768px</td><td>เมนูเต็มแทนปุ่มแฮมเบอร์เกอร์ · การ์ดจุดเด่น 3 คอลัมน์</td></tr>
+    <tr><td><code>lg</code></td><td>1024px</td><td>การ์ดประเภทการแข่งขัน 4 คอลัมน์ · bento grid 3 คอลัมน์</td></tr>
+  </table>
+
+  <h3>มุมโค้ง</h3>
+  <div class="demo demo-row">
+    <span style="background:var(--cmu-100);padding:11px 15px;border-radius:8px;font-size:11.5px">rounded-lg · 8px<br /><span style="color:#6b6376">ช่องกรอก ปุ่มในตาราง</span></span>
+    <span style="background:var(--cmu-100);padding:11px 15px;border-radius:12px;font-size:11.5px">rounded-xl · 12px<br /><span style="color:#6b6376">การ์ดย่อย</span></span>
+    <span style="background:var(--cmu-100);padding:11px 15px;border-radius:16px;font-size:11.5px">rounded-2xl · 16px<br /><span style="color:#6b6376">การ์ดหลัก</span></span>
+    <span style="background:var(--cmu-100);padding:11px 15px;border-radius:24px;font-size:11.5px">rounded-3xl · 24px<br /><span style="color:#6b6376">แถบ CTA</span></span>
+    <span style="background:var(--cmu-100);padding:11px 15px;border-radius:999px;font-size:11.5px">rounded-full<br /><span style="color:#6b6376">ปุ่ม ป้าย</span></span>
+  </div>
+
+  <h3>การปรับตัวตามขนาดจอ</h3>
+  <table>
+    <tr><th>องค์ประกอบ</th><th>มือถือ</th><th>แท็บเล็ต</th><th>เดสก์ท็อป</th></tr>
+    <tr><td>เมนูนำทาง</td><td>แฮมเบอร์เกอร์ ซ่อนชื่อแบรนด์</td><td>แฮมเบอร์เกอร์ แสดงชื่อแบรนด์</td><td>ลิงก์ทั้งหมดในแถวเดียว</td></tr>
+    <tr><td>การ์ดประเภท</td><td>1 คอลัมน์</td><td>2 คอลัมน์</td><td>4 คอลัมน์</td></tr>
+    <tr><td>ลายน้ำในการ์ด</td><td><code>object-contain</code> ชิดขวาล่าง</td><td colspan="2"><code>object-cover</code> เต็มการ์ด</td></tr>
+    <tr><td>ตารางผู้สมัคร</td><td colspan="2">เลื่อนแนวนอนในกรอบของตัวเอง</td><td>แสดงเต็มความกว้าง</td></tr>
+  </table>
+</section>
+
+<!-- ============ หน้า 6 : ส่วนประกอบ ============ -->
+<section class="page">
+  <p class="kicker">06</p>
+  <h2>ส่วนประกอบ</h2>
+  <div class="rule"></div>
+
+  <h3>ปุ่ม</h3>
+  <div class="demo">
+    <div class="demo-row" style="margin-bottom:12px">
+      <button class="btn btn-primary btn-sm">ขนาดเล็ก</button>
+      <button class="btn btn-primary btn-md">ขนาดกลาง</button>
+      <button class="btn btn-primary btn-lg">ขนาดใหญ่</button>
+    </div>
+    <div class="demo-row">
+      <button class="btn btn-primary btn-md">ปุ่มหลัก</button>
+      <button class="btn btn-gold btn-md">ปุ่มเน้น CTA</button>
+      <button class="btn btn-ghost btn-md">ปุ่มรอง</button>
+      <button class="btn btn-primary btn-md" disabled>ปิดใช้งาน</button>
+    </div>
+  </div>
+  <table>
+    <tr><th>แบบ</th><th>พื้นหลัง</th><th>ตัวอักษร</th><th>ใช้เมื่อ</th></tr>
+    <tr><td>ปุ่มหลัก</td><td><code>cmu-600</code> → hover <code>cmu-700</code></td><td>ขาว (9.21:1)</td><td>การกระทำหลักของหน้า</td></tr>
+    <tr><td>ปุ่มเน้น CTA</td><td><code>gold-400</code> → hover <code>gold-500</code></td><td><code>cmu-900</code> (8.91:1)</td><td>ปุ่มสมัครวิ่ง หนึ่งปุ่มต่อหนึ่งหน้าจอ</td></tr>
+    <tr><td>ปุ่มรอง</td><td>โปร่งใส + ขอบ</td><td><code>cmu-700</code></td><td>ทางเลือกรอง เช่น ดูเส้นทาง</td></tr>
+  </table>
+  <div class="warn">
+    <strong>หนี้ทางเทคนิคที่บันทึกไว้</strong> โค้ดปัจจุบันยังมีปุ่มที่ใช้ระยะขอบนอกสเกลนี้อยู่
+    (<code>px-4</code> ถึง <code>px-10</code> และ <code>py-2</code> ถึง <code>py-3.5</code> ปนกัน)
+    ควรรวบให้เหลือ 3 ขนาดตามตารางข้างบนในรอบพัฒนาถัดไป
+  </div>
+
+  <h3>ป้ายและชิป</h3>
+  <div class="demo demo-row">
+    <span class="badge" style="background:var(--cmu-600);color:#fff">Onsite</span>
+    <span class="badge" style="background:var(--gold-400);color:var(--cmu-900)">Virtual</span>
+    <span class="pill" style="background:var(--gold-400);opacity:.25"></span>
+    <span class="pill" style="background:rgba(245,183,49,.2);color:var(--cmu-900)">16 - 39 ปี</span>
+    <span class="pill" style="background:rgba(192,85,63,.15);color:var(--cmu-900)">30 - 39 ปี</span>
+    <span class="pill" style="background:rgba(107,143,121,.18);color:var(--cmu-900)">40 - 49 ปี</span>
+    <span class="pill" style="background:rgba(106,36,146,.15);color:var(--cmu-900)">50 - 59 ปี</span>
+  </div>
+  <p style="font-size:12px;color:#6b6376;margin-top:-6px">
+    ป้ายรูปแบบการวิ่งใช้พื้นทึบเพื่อให้แยกออกจากกันทันทีในตาราง
+    ส่วนชิปรุ่นอายุใช้สีประจำประเภทที่ความทึบต่ำ
+  </p>
+
+  <h3>ช่องกรอกข้อมูล</h3>
+  <div class="demo" style="max-width:340px">
+    <label style="display:block;font-size:12px;font-weight:600;color:var(--cmu-900);margin-bottom:5px">อีเมล <span style="color:#c0553f">*</span></label>
+    <input class="input" value="you@example.com" readonly />
+    <div style="height:10px"></div>
+    <label style="display:block;font-size:12px;font-weight:600;color:var(--cmu-900);margin-bottom:5px">เบอร์โทรศัพท์ — สถานะ focus</label>
+    <input class="input focused" value="0812345678" readonly />
+    <p style="color:#b3261e;font-size:11.5px;margin:6px 0 0">เบอร์โทรต้องขึ้นต้นด้วย 0 และมี 9-10 หลัก</p>
+  </div>
+  <table>
+    <tr><th style="width:30%">สถานะ</th><th>การแสดงผล</th></tr>
+    <tr><td>ปกติ</td><td>ขอบ <code>cmu-100</code></td></tr>
+    <tr><td>focus</td><td>ขอบ <code>cmu-500</code> + วงแหวน <code>cmu-100</code> หนา 2px</td></tr>
+    <tr><td>ผิดพลาด</td><td>ข้อความสีแดงใต้ช่องนั้น <strong>ไม่ใช่รวมไว้ด้านบน</strong> และมีทั้งสีและข้อความ</td></tr>
+  </table>
+</section>
+
+<!-- ============ หน้า 7 : การเคลื่อนไหว ============ -->
+<section class="page">
+  <p class="kicker">07</p>
+  <h2>การเคลื่อนไหว</h2>
+  <div class="rule"></div>
+  <p class="lead">
+    ทุกการเคลื่อนไหวใช้เฉพาะ <code>opacity</code> และ <code>transform</code>
+    ซึ่งเบราว์เซอร์ประมวลผลบน compositor ได้ ไม่ทำให้เกิดการคำนวณเลย์เอาต์ใหม่และไม่กระตุก
+  </p>
+
+  <h3>ค่าที่ใช้จริงในระบบ</h3>
+  <table>
+    <tr><th>สิ่งที่เคลื่อนไหว</th><th>ระยะเวลา</th><th>เส้นโค้ง</th><th>รายละเอียด</th></tr>
+    <tr><td>เนื้อหาปรากฏตอนเลื่อนถึง</td><td>opacity 0.5s<br />transform 0.7s</td><td><code>cubic-bezier(0.16, 1, 0.3, 1)</code></td><td>เลื่อนขึ้น 18px + ย่อ 0.985</td></tr>
+    <tr><td>ไล่การ์ดทีละใบ</td><td>90ms ต่อใบ</td><td>—</td><td>คำถามที่พบบ่อย 60ms · ไทม์ไลน์เส้นทาง 55ms</td></tr>
+    <tr><td>ตัวโหลด คลื่นทอง</td><td>3s</td><td><code>linear</code></td><td>เลื่อนซ้าย วนไม่จบ</td></tr>
+    <tr><td>ตัวโหลด คลื่นม่วง</td><td>4.5s</td><td><code>linear</code></td><td>เลื่อนขวา คนละทิศกับทอง</td></tr>
+    <tr><td>ตัวโหลด ผิวน้ำกระเพื่อม</td><td>2.6s</td><td><code>ease-in-out</code></td><td>ขึ้นลง 6px</td></tr>
+    <tr><td>hover การ์ด</td><td>300ms</td><td>ค่าตั้งต้น</td><td>ยกขึ้น 4px + เงาเข้มขึ้น + ภาพชัดขึ้น</td></tr>
+    <tr><td>ซูมภาพในการ์ด</td><td>500ms</td><td>ค่าตั้งต้น</td><td>ขยาย 1.05</td></tr>
+  </table>
+
+  <h3>กฎสำหรับผู้ที่ตั้งค่าลดการเคลื่อนไหว</h3>
+  <p class="lead">
+    เมื่อระบบปฏิบัติการเปิด <code>prefers-reduced-motion: reduce</code>
+    ระบบ <strong>ไม่ปิดการเคลื่อนไหวทั้งหมด</strong> แต่ลดสิ่งที่รบกวนจริงคือ "การเคลื่อนที่"
+    และคงสิ่งที่ยังจำเป็นต่อการสื่อสารไว้
+  </p>
+  <table>
+    <tr><th style="width:30%">สิ่งที่เคลื่อนไหว</th><th>ปกติ</th><th>เมื่อลดการเคลื่อนไหว</th></tr>
+    <tr><td>เนื้อหาปรากฏ</td><td>เลื่อนขึ้น + เฟด</td><td>ตัดการเลื่อนออก เหลือเฟด 0.35s</td></tr>
+    <tr><td>ตัวโหลด</td><td>คลื่น 3s / 4.5s</td><td>ชะลอเป็น 9s / 13s และตัดการกระเพื่อมออก</td></tr>
+    <tr><td>การเลื่อนหน้า</td><td><code>scroll-behavior: smooth</code></td><td>เปลี่ยนเป็น <code>auto</code> กระโดดทันที</td></tr>
+    <tr><td>สไลด์ของรางวัล</td><td>เลื่อนเองทุก 6 วินาที</td><td>ยังเลื่อน แต่เปลี่ยนภาพแบบตัด ไม่เฟด</td></tr>
+  </table>
+  <div class="note">
+    <strong>เหตุผลที่ไม่ปิดทั้งหมด</strong> ตัวโหลดที่ไม่ขยับสื่อไม่ได้ว่าระบบกำลังทำงาน
+    ผู้ใช้จะเข้าใจผิดว่าเว็บค้าง และเนื้อหาที่ไม่มี animation เลยจะดูเหมือนฟีเจอร์เสีย
+    ระบบจึงลดความเร็วและตัดการเคลื่อนที่แทนการปิด
+  </div>
+
+  <h3>องค์ประกอบเชิงโต้ตอบที่มีทุกหน้า</h3>
+  <table>
+    <tr><th style="width:34%">ส่วนประกอบ</th><th>หน้าที่</th></tr>
+    <tr><td>แถบความคืบหน้าการเลื่อน</td><td>เส้นไล่สีม่วง-ทองบนสุด บอกว่าอ่านมาถึงไหนของหน้า</td></tr>
+    <tr><td>ปุ่มกลับขึ้นบนสุด</td><td>ปรากฏเมื่อเลื่อนเกิน 600px ขนาด 48px มีวงแหวน focus</td></tr>
+    <tr><td>ตัวโหลดกลาง</td><td>ใช้ร่วมกัน 7 จุดทั่วเว็บ เปลี่ยนที่ไฟล์เดียวมีผลทุกที่</td></tr>
+  </table>
+</section>
+
+<!-- ============ หน้า 8 : การเข้าถึง ============ -->
+<section class="page">
+  <p class="kicker">08</p>
+  <h2>หลักการเข้าถึง</h2>
+  <div class="rule"></div>
+  <p class="lead">รายการต่อไปนี้คือสิ่งที่ทำจริงในระบบ ไม่ใช่รายการที่ตั้งใจจะทำ</p>
+
+  <table>
+    <tr><th style="width:34%">สิ่งที่ทำ</th><th>เหตุผล</th></tr>
+    <tr><td>กำหนด <code>lang="th"</code> ที่ <code>&lt;html&gt;</code></td><td>โปรแกรมอ่านหน้าจอออกเสียงภาษาไทยถูกต้อง ไม่อ่านเป็นอังกฤษ</td></tr>
+    <tr><td>ทุกคู่สีผ่านเกณฑ์ WCAG AA</td><td>ค่าต่ำสุดที่ใช้เป็นตัวอักษรคือ 4.55:1 สูงกว่าเกณฑ์ 4.5:1</td></tr>
+    <tr><td>เพิ่ม token <code>gold-700</code> ขึ้นมาเฉพาะ</td><td>เพื่อให้ใช้ตัวอักษรสีทองได้โดยไม่ลดทอนการอ่าน</td></tr>
+    <tr><td>ปุ่มไอคอนมี <code>aria-label</code></td><td>ปุ่มที่มีแต่ไอคอนไม่มีข้อความให้โปรแกรมอ่านหน้าจออ่าน</td></tr>
+    <tr><td>ปุ่มพับ-กางมี <code>aria-expanded</code></td><td>บอกสถานะเปิดหรือปิดให้ผู้ใช้ที่มองไม่เห็น</td></tr>
+    <tr><td>ตัวโหลดมี <code>role="status"</code></td><td>ประกาศให้ผู้ใช้ทราบเมื่อระบบเริ่มโหลด</td></tr>
+    <tr><td>สไลด์มี <code>aria-live="polite"</code></td><td>อ่านเนื้อหาใหม่ให้ฟังเมื่อสไลด์เปลี่ยน โดยไม่ขัดจังหวะ</td></tr>
+    <tr><td>หน้าต่างซ้อนปิดด้วย Escape</td><td>ผู้ใช้คีย์บอร์ดต้องมีทางออกเสมอ และคืนโฟกัสกลับปุ่มเดิมเมื่อปิด</td></tr>
+    <tr><td>ล็อกการเลื่อนหน้าหลังขณะเปิดหน้าต่างซ้อน</td><td>กันไม่ให้เนื้อหาด้านหลังเลื่อนตามจนสับสน</td></tr>
+    <tr><td>ปุ่มที่ซ่อนอยู่ตั้ง <code>tabIndex={-1}</code></td><td>ผู้ใช้คีย์บอร์ดจะได้ไม่กด Tab ไปเจอปุ่มที่มองไม่เห็น</td></tr>
+    <tr><td>ข้อความผิดพลาดอยู่ใต้ช่องนั้น</td><td>ใกล้จุดที่ต้องแก้ และใช้ทั้งสีและข้อความ ไม่พึ่งสีอย่างเดียว</td></tr>
+    <tr><td>พื้นที่กดขั้นต่ำ 44px</td><td>ปุ่มกลับขึ้นบนและปุ่มเมนูขนาด 48px เกินเกณฑ์</td></tr>
+    <tr><td>ภาพตกแต่งใส่ <code>alt=""</code></td><td>โปรแกรมอ่านหน้าจอจะข้ามไป ไม่อ่านสิ่งที่ไม่มีความหมาย</td></tr>
+    <tr><td>เนื้อหายังอ่านได้แม้ JS ไม่ทำงาน</td><td>CSS ตั้งต้นให้มองเห็น แล้ว JS ค่อยเติมคลาสซ่อนเพื่อทำ animation</td></tr>
+  </table>
+
+  <div class="note">
+    <strong>ข้อจำกัดที่ยังมีอยู่</strong> ปุ่มส่วนใหญ่ยังใช้วงแหวน focus ค่าตั้งต้นของเบราว์เซอร์
+    ยังไม่ได้กำหนดรูปแบบเดียวกันทั้งระบบ และยังไม่ได้ทดสอบกับโปรแกรมอ่านหน้าจอจริง
+    ทดสอบด้วยการไล่ Tab บนคีย์บอร์ดเท่านั้น
+  </div>
+</section>
+
+<!-- ============ หน้า 9 : ตัวอย่างการใช้งานจริง ============ -->
+<section class="page">
+  <p class="kicker">09</p>
+  <h2>ตัวอย่างการใช้งานจริง</h2>
+  <div class="rule"></div>
+
+  <figure>
+    <img src="images/ds-hero.png" alt="ส่วน hero ของหน้าแรก" />
+    <figcaption>ตัวอักษร Hero น้ำหนัก 900 · ปุ่ม CTA สีทอง · ฝ้าดำทับวิดีโอเพื่อให้ตัวอักษรขาวอ่านออกทุกเฟรม</figcaption>
+  </figure>
+
+  <figure>
+    <img src="images/ds-cards.png" alt="การ์ดประเภทการแข่งขัน 4 ใบ" />
+    <figcaption>การ์ดประเภทการแข่งขัน · ลายน้ำสัญลักษณ์เชียงใหม่มุมขวาล่าง · สีประจำประเภทปรากฏเมื่อ hover</figcaption>
+  </figure>
+
+  <figure>
+    <img src="images/ds-categories.png" alt="การ์ดในหน้าประเภทการแข่งขัน" />
+    <figcaption>หน้าประเภทการแข่งขัน · สีประจำประเภทแสดงตลอดเวลา · ระยะทางและหัวข้อย่อยใช้ <code>gold-700</code></figcaption>
+  </figure>
+</section>
+
+<!-- ============ หน้า 10 : ตัวอย่างต่อ ============ -->
+<section class="page">
+  <p class="kicker">10</p>
+  <h2>ตัวอย่างการใช้งานจริง (ต่อ)</h2>
+  <div class="rule"></div>
+
+  <figure>
+    <img src="images/ds-bento.png" alt="ส่วนข้อมูลสำคัญแบบ bento grid" />
+    <figcaption>bento grid · การ์ดสไลด์ของรางวัลบนพื้นภาพม่วง ตัวอักษรเปลี่ยนเป็นขาว · การ์ดข้อมูลย่อยพร้อมปุ่มเปิดหน้าต่างซ้อน</figcaption>
+  </figure>
+
+  <figure>
+    <img src="images/ds-form.png" alt="ฟอร์มลงทะเบียน" />
+    <figcaption>ฟอร์มลงทะเบียน · แถบความคืบหน้า 4 ขั้น · การ์ดตัวเลือกแบบกดได้ · ป้ายกำกับมองเห็นได้ทุกช่อง</figcaption>
+  </figure>
+
+  <figure style="max-width:300px">
+    <img src="images/ds-mobile.png" alt="หน้าแรกบนหน้าจอมือถือกว้าง 390px" />
+    <figcaption>หน้าจอมือถือ 390px · แถบนำทางซ่อนชื่อแบรนด์เหลือแต่โลโก้ · การ์ดเรียงคอลัมน์เดียว</figcaption>
+  </figure>
+</section>
+
+</body>
+</html>
