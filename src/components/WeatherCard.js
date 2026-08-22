@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import Loader from "./Loader";
 
-// แปลง WMO weather code -> ข้อความภาษาไทย + ไอคอน
 const WMO = {
   0: ["ท้องฟ้าแจ่มใส", "☀️"],
   1: ["มีเมฆบางส่วน", "🌤️"],
@@ -19,16 +18,58 @@ const WMO = {
   95: ["พายุฝนฟ้าคะนอง", "⛈️"],
 };
 
+function getRunningAdvice(code, temperature, humidity) {
+  if ([65, 80, 95].includes(code)) {
+    return {
+      title: "ควรระมัดระวัง",
+      description: "มีโอกาสเกิดฝนหรือพายุ ควรตรวจสอบสภาพอากาศก่อนออกวิ่ง",
+      icon: "⚠️",
+      color: "bg-amber-50 text-amber-700",
+    };
+  }
+
+  if (temperature >= 32) {
+    return {
+      title: "อากาศค่อนข้างร้อน",
+      description: "ควรลดความเร็วและดื่มน้ำให้เพียงพอระหว่างการวิ่ง",
+      icon: "💧",
+      color: "bg-orange-50 text-orange-700",
+    };
+  }
+
+  if (humidity >= 85) {
+    return {
+      title: "ความชื้นสูง",
+      description: "ร่างกายอาจระบายความร้อนได้ช้าลง ควรวิ่งด้วยความระมัดระวัง",
+      icon: "💦",
+      color: "bg-sky-50 text-sky-700",
+    };
+  }
+
+  return {
+    title: "เหมาะสำหรับการวิ่ง",
+    description: "สภาพอากาศโดยรวมอยู่ในเกณฑ์ดี อย่าลืมวอร์มอัปและดื่มน้ำ",
+    icon: "✓",
+    color: "bg-emerald-50 text-emerald-700",
+  };
+}
+
 export default function WeatherCard() {
   const [data, setData] = useState(null);
   const [error, setError] = useState(false);
 
   useEffect(() => {
     let alive = true;
+
     fetch("/api/weather")
-      .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then((d) => alive && setData(d))
-      .catch(() => alive && setError(true));
+      .then((response) => (response.ok ? response.json() : Promise.reject()))
+      .then((weatherData) => {
+        if (alive) setData(weatherData);
+      })
+      .catch(() => {
+        if (alive) setError(true);
+      });
+
     return () => {
       alive = false;
     };
@@ -39,6 +80,14 @@ export default function WeatherCard() {
   const code = data?.current?.weather_code;
   const [text, icon] = WMO[code] || ["ไม่ทราบสภาพอากาศ", "🌡️"];
   const updatedTime = data?.current?.time?.split("T")[1]?.slice(0, 5);
+
+  const advice = data
+    ? getRunningAdvice(
+        code,
+        data.current.temperature_2m,
+        data.current.relative_humidity_2m,
+      )
+    : null;
 
   return (
     <div className="relative flex h-full flex-col overflow-hidden rounded-2xl border border-cmu-100 bg-white p-4 shadow-[0_10px_28px_rgba(85,27,118,0.09)] sm:p-5">
@@ -97,6 +146,23 @@ export default function WeatherCard() {
               </dd>
             </div>
           </dl>
+
+          {/* คำแนะนำสำหรับนักวิ่ง — ยกมาจาก branch runnerInfo
+              ประเมินจากรหัสสภาพอากาศ อุณหภูมิ และความชื้น แล้วสรุปเป็นข้อความเดียว
+              ให้ผู้ใช้ตัดสินใจได้เลยว่าวันนี้ควรวิ่งอย่างไร ไม่ต้องตีความตัวเลขเอง */}
+          <div className={`mt-3 rounded-xl p-3 ${advice.color}`}>
+            <div className="flex items-start gap-2.5">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/70 text-xs font-bold">
+                {advice.icon}
+              </span>
+              <div>
+                <p className="text-xs font-bold">{advice.title}</p>
+                <p className="mt-1 text-[11px] leading-relaxed opacity-75">
+                  {advice.description}
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
       )}
       <div className="relative mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-cmu-50 pt-3 text-[10px] text-cmu-900/40">
