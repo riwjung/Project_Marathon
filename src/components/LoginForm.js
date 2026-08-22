@@ -1,10 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 
 export default function LoginForm() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const [form, setForm] = useState({ username: "", password: "" });
   const [error, setError] = useState("");
@@ -28,15 +27,31 @@ export default function LoginForm() {
       const data = await res.json();
       if (!res.ok) {
         setError(data.message || "เข้าสู่ระบบไม่สำเร็จ");
+        setSubmitting(false);
         return;
       }
       // กลับไปหน้าที่ผู้ใช้ตั้งใจจะไปก่อนถูกเด้งมา ถ้าไม่มีก็ไปหน้า /admin
+      // ตรวจว่าขึ้นต้นด้วย /admin เพื่อไม่ให้ใครยัด URL ภายนอกมาทาง ?from=
       const from = searchParams.get("from");
-      router.replace(from && from.startsWith("/admin") ? from : "/admin");
-      router.refresh();
+      const dest = from && from.startsWith("/admin") ? from : "/admin";
+
+      // ต้องนำทางแบบโหลดหน้าใหม่ ห้ามใช้ router ของ Next
+      //
+      // ในโหมด production Next จะ prefetch เป้าหมายของ <Link> ไว้ล่วงหน้า
+      // และ Footer ที่อยู่ทุกหน้า (รวมถึงหน้านี้) มีลิงก์ไป /admin
+      // ระหว่างที่ยังไม่ล็อกอิน การ prefetch นั้นได้ 307 เด้งกลับมาหน้า login
+      // แล้วผลลัพธ์ถูกเก็บไว้ใน Router Cache
+      // ถ้าใช้ router.replace("/admin") หลังล็อกอินสำเร็จ มันจะหยิบแคชอันนั้นมาใช้
+      // ผู้ใช้จึงถูกเด้งกลับมาหน้า login ทั้งที่คุกกี้ถูกต้องแล้ว
+      //
+      // โหมด dev ไม่ prefetch แบบเดียวกัน อาการนี้จึงโผล่เฉพาะตอน npm start
+      // การสั่ง location.assign บังคับให้เบราว์เซอร์ขอหน้าใหม่จากเซิร์ฟเวอร์จริง
+      // พร้อมคุกกี้ที่เพิ่งได้มา จึงข้ามแคชทั้งหมดไปได้
+      // ไม่ปลดปุ่มตรงนี้ เพราะกำลังออกจากหน้านี้ไปแล้ว
+      // ถ้าปลด ผู้ใช้จะกดซ้ำได้ระหว่างที่หน้ากำลังเปลี่ยน
+      window.location.assign(dest);
     } catch {
       setError("เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ กรุณาลองใหม่");
-    } finally {
       setSubmitting(false);
     }
   };

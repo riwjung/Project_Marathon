@@ -132,6 +132,7 @@ export default function Navbar() {
           <li>
             <Link
               href="/admin"
+              prefetch={false}
               onClick={() => setOpen(false)}
               className="block py-2.5 text-sm text-cmu-900/50"
             >

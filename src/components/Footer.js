@@ -16,7 +16,10 @@ export default function Footer() {
             <li><Link href="/categories" className="hover:text-white">ประเภทการแข่งขัน</Link></li>
             <li><Link href="/course" className="hover:text-white">เส้นทางวิ่ง</Link></li>
             <li><Link href="/bib" className="hover:text-white">ตรวจสอบหมายเลข BIB</Link></li>
-            <li><Link href="/admin" className="hover:text-white">ระบบสำหรับเจ้าหน้าที่</Link></li>
+            {/* prefetch={false} เพราะหน้านี้ต้องล็อกอิน การ prefetch ตอนยังไม่ล็อกอิน
+                จะได้ผลลัพธ์ "เด้งกลับหน้า login" มาเก็บไว้ใน Router Cache
+                แล้วไปรบกวนการนำทางหลังล็อกอินสำเร็จ */}
+            <li><Link href="/admin" prefetch={false} className="hover:text-white">ระบบสำหรับเจ้าหน้าที่</Link></li>
           </ul>
         </div>
         <div>
