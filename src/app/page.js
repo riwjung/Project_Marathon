@@ -1,8 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import Countdown from "@/components/Countdown";
-import WeatherCard from "@/components/WeatherCard";
-import AirQualityCard from "@/components/AirQualityCard";
+import RunningConditionsCard from "@/components/RunningConditionsCard";
 import Reveal from "@/components/Reveal";
 import RewardCarousel from "@/components/RewardCarousel";
 import InfoModalCard from "@/components/InfoModalCard";
@@ -227,7 +226,7 @@ export default function Home() {
 
       {/* ---------- ทำไมต้องมาวิ่ง ---------- */}
       <Reveal>
-        <section className="bg-white">
+        <section className="bg-[linear-gradient(rgba(255,255,255,0.80),rgba(255,255,255,0.80)),url('/categories/cmu-clock.png')] bg-cover bg-[position:50%_90%] bg-no-repeat">
           <div className="mx-auto max-w-6xl px-4 py-16">
             <h2 className="text-2xl font-extrabold break-words text-cmu-900 sm:text-3xl">
               ทำไมนักวิ่งถึงไม่ควรพลาด
@@ -358,18 +357,15 @@ export default function Home() {
           <h2 className="text-2xl font-extrabold break-words text-cmu-900 sm:text-3xl">
             ข้อมูลสำคัญสำหรับนักวิ่ง
           </h2>
-          {/* bento — บนจอใหญ่ การ์ดรางวัลอยู่ฝั่งซ้ายและการ์ดสภาพอากาศ
-              สองใบซ้อนกันฝั่งขวา ส่วนมือถือเรียงต่อกันเป็นคอลัมน์เดียว */}
-          <div className="mt-8 grid items-stretch gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(320px,1fr)]">
-            <div className="h-full min-w-0">
+          {/* bento — แถวบนเป็นการ์ดรางวัลกว้างสองช่อง และการ์ดสภาพเส้นทาง
+              ที่รวมสภาพอากาศกับคุณภาพอากาศไว้ในใบเดียว */}
+          <div className="mt-8 grid gap-5 lg:grid-cols-3 lg:items-start">
+            <div className="min-w-0 lg:col-span-2">
               <RewardCarousel />
             </div>
-            <div className="grid min-w-0 gap-5">
-              <WeatherCard />
-              <AirQualityCard />
-            </div>
+            <RunningConditionsCard />
 
-            <div className="grid gap-5 lg:col-span-2 lg:grid-cols-3">
+            <div className="grid gap-5 lg:col-span-3 lg:grid-cols-3">
               {RUNNER_INFO.map((info, i) => (
                 <Reveal key={info.label} delay={i * 90} className="h-full">
                   <InfoModalCard {...info} />

@@ -76,35 +76,34 @@ export default function RewardCarousel() {
       onFocusCapture={() => setHovering(true)}
       onBlurCapture={() => setHovering(false)}
     >
-      {/* พื้นหลังการ์ด */}
+      {/* พื้นหลังการ์ด — ภาพหอนาฬิกา มช. ชุดเดียวกับที่ใช้เป็นพื้นหน้า /about
+          จัดตำแหน่งไปทางขวาเพื่อให้ตัวหอนาฬิกาอยู่ในกรอบ ไม่ถูกครอปทิ้ง */}
       <Image
-        src="/hero/BentoBg2.jpeg"
+        src="/categories/cmu-clock.png"
         alt=""
         fill
         sizes="(min-width: 1024px) 66vw, 100vw"
-        className="pointer-events-none select-none object-cover"
+        className="pointer-events-none select-none object-cover object-[72%_38%]"
         priority={false}
       />
-      {/* ฝ้าเข้มไล่จากซ้าย ให้ตัวหนังสือฝั่งซ้ายอ่านออกไม่ว่าภาพช่วงนั้นจะสว่างแค่ไหน */}
+      {/* ฝ้าเข้มจากซ้ายไปขวา รองรับ layout เดิมที่ข้อความอยู่ซ้ายและรูปอยู่ขวา */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-cmu-900/85 via-cmu-900/45 to-cmu-900/10"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-cmu-900/92 via-cmu-900/75 to-cmu-900/45"
       />
 
-      {/* วางข้อความไว้บน รูปของรางวัลไว้ล่าง แล้วให้กล่องรูปกิน flex-1
-          การ์ดนี้ยืดความสูงตามคอลัมน์ขวาที่มีการ์ดสภาพอากาศกับคุณภาพอากาศซ้อนกัน
-          ถ้ายังแบ่งซ้าย-ขวาแบบเดิม ความสูงส่วนเกินจะกลายเป็นที่ว่างเปล่า
-          พอวางบน-ล่าง ที่ว่างจะตกไปเป็นพื้นที่ของรูปแทน รูปจึงใหญ่ขึ้นเองตามความสูงการ์ด */}
-      <div className="relative flex flex-1 flex-col gap-4 p-6">
+      {/* คืน layout ก่อนรวมการ์ด AQI: ข้อความอยู่ซ้ายและภาพรางวัลอยู่ขวา
+          ความสูงจึงยึดจากกรอบภาพขนาดเดิม ไม่ยืดตามคอลัมน์ขวา */}
+      <div className="relative grid flex-1 gap-4 p-6 sm:grid-cols-[minmax(0,1fr)_380px] sm:items-center">
         {/* ข้อความ — aria-live ให้โปรแกรมอ่านหน้าจอรู้ว่าเนื้อหาเปลี่ยน */}
-        <div ref={liveRef} aria-live="polite" aria-atomic="true" className="shrink-0">
+        <div ref={liveRef} aria-live="polite" aria-atomic="true">
           <p className="text-xs font-semibold uppercase tracking-wider text-gold-400">
             {slide.label}
           </p>
           <h3 className="mt-1.5 text-xl font-extrabold leading-snug text-white sm:text-2xl">
             {slide.title}
           </h3>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-white/80">
+          <p className="mt-2 text-sm leading-relaxed text-white/80">
             {slide.text}
           </p>
           {/* ต้องเป็น inline-block ไม่ใช่ inline-flex
@@ -115,13 +114,9 @@ export default function RewardCarousel() {
           </p>
         </div>
 
-        {/* min-h-0 จำเป็นสำหรับ flex item ที่ต้องหดได้ ค่าเริ่มต้นของ flex คือ min-height:auto
-            ซึ่งไม่ยอมหดต่ำกว่าเนื้อหา ทำให้การ์ดถูกดันสูงเกินคอลัมน์ขวา
-            ส่วน min-h-60 เป็นพื้นขั้นต่ำบนมือถือ ที่การ์ดไม่ได้ถูกยืดให้เท่าใคร */}
-        <div className="relative min-h-60 flex-1 shrink">
+        <div className="relative mx-auto h-60 w-60 shrink-0 sm:h-80 sm:w-80">
           {/* วงเรืองแสงหลังภาพ ทำให้ของรางวัลเด่นแยกออกจากพื้นม่วงเข้ม
-              object-contain ทำให้วงกลมพอดีกับ "ความสูง" ของกล่องแล้วจัดกลางเอง
-              จึงโตตามการ์ดโดยไม่ต้องกำหนดขนาดตายตัว
+              ขยายเลยกรอบรูปเพื่อให้แสงฟุ้งรอบขอบ
               ต้องใช้ mix-blend-screen ไม่ใช่วางทับเฉย ๆ เพราะภาพเป็นสีขาวนวล
               ถ้าวางทับตรง ๆ จะกลายเป็นวงเทาทึมบังพื้นหลัง แทนที่จะเรืองแสง */}
           <Image
@@ -129,8 +124,8 @@ export default function RewardCarousel() {
             alt=""
             aria-hidden="true"
             fill
-            sizes="(min-width: 1024px) 60vw, 100vw"
-            className="pointer-events-none scale-125 select-none object-contain opacity-60 mix-blend-screen"
+            sizes="500px"
+            className="pointer-events-none scale-[1.7] select-none object-contain opacity-60 mix-blend-screen"
           />
 
           {/* เรนเดอร์ทุกภาพค้างไว้แล้วสลับความทึบ เพื่อให้เปลี่ยนภาพแบบเฟด
@@ -144,8 +139,8 @@ export default function RewardCarousel() {
               src={s.image}
               alt=""
               fill
-              sizes="(min-width: 1024px) 60vw, 100vw"
-              className={`reward-shadow select-none object-contain transition-opacity duration-700 motion-reduce:transition-none ${
+              sizes="380px"
+              className={`reward-shadow select-none object-contain ml-4 mt-2 transition-opacity duration-700 motion-reduce:transition-none ${
                 i === index ? "opacity-100" : "opacity-0"
               }`}
             />
