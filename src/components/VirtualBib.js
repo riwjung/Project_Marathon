@@ -26,11 +26,11 @@ export default function VirtualBib({ runner, showExport = true }) {
         className="relative overflow-hidden rounded-2xl border-4 border-cmu-600 bg-white shadow-2xl"
       >
         <Image
-          src="/categories/cat-half.jpg"
+          src="/images/FirstCard.png"
           alt=""
           aria-hidden="true"
           fill
-          sizes="448px"
+          sizes="350px"
           className="pointer-events-none select-none object-cover object-center opacity-30"
         />
 

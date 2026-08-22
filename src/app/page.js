@@ -226,7 +226,7 @@ export default function Home() {
 
       {/* ---------- ทำไมต้องมาวิ่ง ---------- */}
       <Reveal>
-        <section className="bg-[linear-gradient(rgba(255,255,255,0.80),rgba(255,255,255,0.80)),url('/categories/cmu-clock.png')] bg-cover bg-[position:50%_90%] bg-no-repeat">
+        <section className="bg-gradient-to-br from-cmu-50 via-white to-cmu-100/70">
           <div className="mx-auto max-w-6xl px-4 py-16">
             <h2 className="text-2xl font-extrabold break-words text-cmu-900 sm:text-3xl">
               ทำไมนักวิ่งถึงไม่ควรพลาด
@@ -359,8 +359,8 @@ export default function Home() {
           </h2>
           {/* bento — แถวบนเป็นการ์ดรางวัลกว้างสองช่อง และการ์ดสภาพเส้นทาง
               ที่รวมสภาพอากาศกับคุณภาพอากาศไว้ในใบเดียว */}
-          <div className="mt-8 grid gap-5 lg:grid-cols-3 lg:items-start">
-            <div className="min-w-0 lg:col-span-2">
+          <div className="mt-8 grid gap-5 lg:grid-cols-3 lg:items-stretch">
+            <div className="h-full min-w-0 lg:col-span-2">
               <RewardCarousel />
             </div>
             <RunningConditionsCard />
@@ -378,7 +378,7 @@ export default function Home() {
 
       {/* ---------- CTA ---------- */}
       <Reveal>
-        <section className="mx-auto max-w-6xl px-4 pb-8">
+        <section className="relative isolate mx-auto max-w-6xl px-4 pb-8 after:pointer-events-none after:absolute after:-bottom-24 after:left-1/2 after:z-[-8] after:h-[320px] after:w-screen after:-translate-x-1/2 after:bg-[linear-gradient(to_bottom,#fff_0%,rgba(255,255,255,0.78)_12%,rgba(255,255,255,0.18)_30%,rgba(255,255,255,0)_48%),url('/categories/cmu-clock.png')] after:bg-cover after:bg-[position:68%_5%] after:bg-no-repeat md:after:h-[400px]">
           <div className="relative overflow-hidden rounded-3xl px-5 py-10 bg-cmu-900/70 text-center text-white sm:px-8 sm:py-12">
             {/* ฝ้าเข้มแบบเรียบ ไม่ใช่ไล่ระดับ เพราะข้อความอยู่กึ่งกลาง
                 จึงต้องคุมความสว่างให้เท่ากันทั้งผืน ไม่งั้นบางคำจะจมภาพ */}

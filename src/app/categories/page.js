@@ -37,12 +37,11 @@ export default function CategoriesPage() {
                 }`}
               />
               {/* สัญลักษณ์ประจำระยะทาง ชุดเดียวกับหน้าแรก
-                การ์ดหน้านี้กว้างและเตี้ย (ราว 5:1) แต่ภาพเป็นแนวตั้ง 3:4
-                ถ้ากาง object-cover เต็มการ์ดจะครอปเหลือแถบบางจนดูไม่ออกว่าเป็นอะไร
-                จึงจำกัดภาพไว้ในพาเนลชิดขวา แล้วเลื่อนกรอบครอปลงมารับตัวสัญลักษณ์
-                ส่วน mask ทำให้ขอบซ้ายของพาเนลไล่จางแทนที่จะตัดเป็นเส้นตรง */}
+                บนมือถือขยายพาเนลเป็นเกือบครึ่งการ์ดเพื่อให้ภาพแนวตั้งมองเห็นได้จริง
+                ส่วนจอใหญ่ที่การ์ดกว้างกว่า ลดกลับเหลือหนึ่งในห้าเหมือนเดิม
+                mask ทำให้ขอบซ้ายของพาเนลไล่จางแทนที่จะตัดเป็นเส้นตรง */}
               <div
-                className="pointer-events-none absolute inset-y-0 right-0 w-1/5 max-w-[200px] [-webkit-mask-image:linear-gradient(to_right,transparent,black_30%)] [mask-image:linear-gradient(to_right,transparent,black_30%)]"
+                className="pointer-events-none absolute inset-y-0 right-0 w-[48%] max-w-none [-webkit-mask-image:linear-gradient(to_right,transparent,black_22%)] [mask-image:linear-gradient(to_right,transparent,black_22%)] sm:w-2/5 md:w-1/3 lg:w-1/5 lg:max-w-[200px]"
                 aria-hidden="true"
               >
                 <Image
@@ -50,12 +49,12 @@ export default function CategoriesPage() {
                   alt=""
                   fill
                   sizes="360px"
-                  className="select-none object-cover object-[50%_58%] opacity-70 transition duration-500 group-hover:scale-105 group-hover:opacity-100"
+                  className="select-none object-cover object-right opacity-90 transition duration-500 group-hover:scale-105 group-hover:opacity-100 md:object-[50%_58%] md:opacity-70"
                 />
                 {/* ฝ้าขาววางไว้ในพาเนลนี้ ไม่ใช่คลุมทั้งการ์ด
                   เพราะถ้าคลุมทั้งใบจะไปลบสีพื้นหลังประจำประเภทออกไปด้วย
                   หน้าที่ของมันคือกันข้อความค่าสมัครจมไปกับภาพเท่านั้น */}
-                <div className="absolute inset-0 bg-gradient-to-br from-white/90 via-white/75 to-white/40 transition-opacity duration-300 group-hover:opacity-0" />
+                <div className="absolute inset-0 bg-gradient-to-br from-white/60 via-white/35 to-transparent transition-opacity duration-300 group-hover:opacity-0 md:from-white/90 md:via-white/75 md:to-white/40" />
               </div>
 
               <div className="relative flex flex-wrap items-baseline justify-between gap-3">

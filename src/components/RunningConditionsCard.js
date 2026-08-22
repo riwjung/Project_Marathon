@@ -130,7 +130,7 @@ export default function RunningConditionsCard() {
     air?.current?.time?.split("T")[1]?.slice(0, 5);
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-cmu-100 bg-white p-4 shadow-[0_10px_28px_rgba(85,27,118,0.09)] sm:p-5">
+    <div className="relative h-full overflow-hidden rounded-2xl border border-cmu-100 bg-white p-4 shadow-[0_10px_28px_rgba(85,27,118,0.09)] sm:p-5">
       <div
         aria-hidden="true"
         className="absolute -top-14 -right-12 h-28 w-28 rounded-full bg-cmu-50"

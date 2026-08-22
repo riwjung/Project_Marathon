@@ -15,9 +15,26 @@ import {
 } from "@/lib/categories";
 import { validateRegistration } from "@/lib/validation";
 
-const NATIONALITIES = ["ไทย", "ลาว", "เมียนมา", "กัมพูชา", "จีน", "ญี่ปุ่น", "เกาหลีใต้", "สหรัฐอเมริกา", "สหราชอาณาจักร", "อื่นๆ"];
+const NATIONALITIES = [
+  "ไทย",
+  "ลาว",
+  "เมียนมา",
+  "กัมพูชา",
+  "จีน",
+  "ญี่ปุ่น",
+  "เกาหลีใต้",
+  "สหรัฐอเมริกา",
+  "สหราชอาณาจักร",
+  "อื่นๆ",
+];
 const BLOOD = ["A", "B", "AB", "O", "ไม่ทราบ"];
-const STEPS = ["เลือกการแข่งขัน", "ข้อมูลนักวิ่ง", "เสื้อและรูปภาพ", "ตรวจสอบ", "ชำระเงิน"];
+const STEPS = [
+  "เลือกการแข่งขัน",
+  "ข้อมูลนักวิ่ง",
+  "เสื้อและรูปภาพ",
+  "ตรวจสอบ",
+  "ชำระเงิน",
+];
 
 /** หน่วงเวลาให้เห็นสถานะ "กำลังตรวจสอบ" ก่อนแจ้งผล
     ถ้าเปลี่ยนสถานะทันทีผู้ใช้จะไม่ทันเห็นว่าระบบทำอะไร */
@@ -59,7 +76,7 @@ export default function RegistrationForm() {
   const age = ageOnRaceDay(form.birthDate);
   const ageGroup = useMemo(
     () => resolveAgeGroup(form.category, form.birthDate),
-    [form.category, form.birthDate]
+    [form.category, form.birthDate],
   );
   const ageBlocked = category && age !== null && age < category.minAge;
 
@@ -85,7 +102,17 @@ export default function RegistrationForm() {
   /** ตรวจเฉพาะฟิลด์ของ step ปัจจุบันก่อนไปต่อ */
   const stepFields = [
     ["category", "raceType"],
-    ["firstName", "lastName", "gender", "birthDate", "nationality", "email", "phone", "emergencyName", "emergencyPhone"],
+    [
+      "firstName",
+      "lastName",
+      "gender",
+      "birthDate",
+      "nationality",
+      "email",
+      "phone",
+      "emergencyName",
+      "emergencyPhone",
+    ],
     ["shirtSize"],
     ["acceptTerms"],
     [], // ขั้นชำระเงินไม่มีฟิลด์ให้กรอก จึงไม่มีอะไรต้องตรวจก่อนไปต่อ
@@ -165,10 +192,12 @@ export default function RegistrationForm() {
   if (result) {
     return (
       <div className="mx-auto max-w-2xl px-4 py-12 text-center">
-        <p className="text-4xl">🎉</p>
-        <h1 className="mt-3 text-3xl font-extrabold text-cmu-900">ลงทะเบียนสำเร็จ!</h1>
+        <h1 className="mt-3 text-3xl font-extrabold text-cmu-900">
+          ลงทะเบียนสำเร็จ!
+        </h1>
         <p className="mt-2 text-cmu-900/65">
-          หมายเลข BIB ของคุณคือ <strong className="text-cmu-600">{result.bib}</strong> —
+          หมายเลข BIB ของคุณคือ{" "}
+          <strong className="text-cmu-600">{result.bib}</strong> —
           บันทึกภาพนี้ไว้แสดงในวันรับเสื้อ
         </p>
 
@@ -193,7 +222,9 @@ export default function RegistrationForm() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
       <h1 className="text-3xl font-extrabold text-cmu-900">ลงทะเบียนวิ่ง</h1>
-      <p className="mt-1 text-cmu-900/60">CMU Marathon 2026 · 13 ธันวาคม 2569</p>
+      <p className="mt-1 text-cmu-900/60">
+        CMU Marathon 2026 · 13 ธันวาคม 2569
+      </p>
 
       {/* progress */}
       <ol className="mt-8 flex gap-2">
@@ -240,7 +271,9 @@ export default function RegistrationForm() {
                         setErrors((x) => ({ ...x, category: undefined }));
                       }}
                     />
-                    <p className="text-xl font-extrabold text-cmu-600">{c.distance}</p>
+                    <p className="text-xl font-extrabold text-cmu-600">
+                      {c.distance}
+                    </p>
                     <p className="font-semibold text-cmu-900">{c.name}</p>
                     <p className="mt-1 text-xs text-cmu-900/55">
                       อายุขั้นต่ำ {c.minAge} ปี · ปล่อยตัว {c.startTime} น.
@@ -267,9 +300,13 @@ export default function RegistrationForm() {
                         name="raceType"
                         className="sr-only"
                         checked={form.raceType === t.code}
-                        onChange={() => setForm((f) => ({ ...f, raceType: t.code }))}
+                        onChange={() =>
+                          setForm((f) => ({ ...f, raceType: t.code }))
+                        }
                       />
-                      <span className="block font-semibold text-cmu-900">{t.label}</span>
+                      <span className="block font-semibold text-cmu-900">
+                        {t.label}
+                      </span>
                     </span>
                     {category && (
                       <span className="font-bold text-cmu-600">
@@ -303,14 +340,20 @@ export default function RegistrationForm() {
             <Field label="สัญชาติ" error={errors.nationality} required>
               <Select value={form.nationality} onChange={set("nationality")}>
                 {NATIONALITIES.map((n) => (
-                  <option key={n} value={n}>{n}</option>
+                  <option key={n} value={n}>
+                    {n}
+                  </option>
                 ))}
               </Select>
             </Field>
 
             <div className="sm:col-span-2">
               <Field label="วันเกิด" error={errors.birthDate} required>
-                <Input type="date" value={form.birthDate} onChange={set("birthDate")} />
+                <Input
+                  type="date"
+                  value={form.birthDate}
+                  onChange={set("birthDate")}
+                />
               </Field>
 
               {/* feedback การตรวจอายุแบบทันที */}
@@ -324,8 +367,8 @@ export default function RegistrationForm() {
                 >
                   {ageBlocked ? (
                     <>
-                      ⚠️ อายุ {age} ปี ณ วันแข่งขัน — {category.name} กำหนดอายุขั้นต่ำ{" "}
-                      {category.minAge} ปี กรุณาเลือกประเภทอื่น
+                      ⚠️ อายุ {age} ปี ณ วันแข่งขัน — {category.name}{" "}
+                      กำหนดอายุขั้นต่ำ {category.minAge} ปี กรุณาเลือกประเภทอื่น
                     </>
                   ) : (
                     <>
@@ -338,24 +381,53 @@ export default function RegistrationForm() {
             </div>
 
             <Field label="อีเมล" error={errors.email} required>
-              <Input type="email" value={form.email} onChange={set("email")} placeholder="you@example.com" />
+              <Input
+                type="email"
+                value={form.email}
+                onChange={set("email")}
+                placeholder="you@example.com"
+              />
             </Field>
             <Field label="เบอร์โทรศัพท์" error={errors.phone} required>
-              <Input value={form.phone} onChange={set("phone")} placeholder="0812345678" inputMode="numeric" />
+              <Input
+                value={form.phone}
+                onChange={set("phone")}
+                placeholder="0812345678"
+                inputMode="numeric"
+              />
             </Field>
 
             <Field label="กรุ๊ปเลือด">
               <Select value={form.bloodType} onChange={set("bloodType")}>
-                {BLOOD.map((b) => <option key={b} value={b}>{b}</option>)}
+                {BLOOD.map((b) => (
+                  <option key={b} value={b}>
+                    {b}
+                  </option>
+                ))}
               </Select>
             </Field>
             <div />
 
-            <Field label="ผู้ติดต่อกรณีฉุกเฉิน" error={errors.emergencyName} required>
-              <Input value={form.emergencyName} onChange={set("emergencyName")} />
+            <Field
+              label="ผู้ติดต่อกรณีฉุกเฉิน"
+              error={errors.emergencyName}
+              required
+            >
+              <Input
+                value={form.emergencyName}
+                onChange={set("emergencyName")}
+              />
             </Field>
-            <Field label="เบอร์ผู้ติดต่อฉุกเฉิน" error={errors.emergencyPhone} required>
-              <Input value={form.emergencyPhone} onChange={set("emergencyPhone")} inputMode="numeric" />
+            <Field
+              label="เบอร์ผู้ติดต่อฉุกเฉิน"
+              error={errors.emergencyPhone}
+              required
+            >
+              <Input
+                value={form.emergencyPhone}
+                onChange={set("emergencyPhone")}
+                inputMode="numeric"
+              />
             </Field>
           </div>
         )}
@@ -399,9 +471,15 @@ export default function RegistrationForm() {
               <div className="flex items-center gap-4">
                 {form.photo ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={form.photo} alt="ตัวอย่างรูป" className="h-20 w-20 rounded-full object-cover ring-2 ring-cmu-100" />
+                  <img
+                    src={form.photo}
+                    alt="ตัวอย่างรูป"
+                    className="h-20 w-20 rounded-full object-cover ring-2 ring-cmu-100"
+                  />
                 ) : (
-                  <div className="grid h-20 w-20 place-items-center rounded-full bg-cmu-50 text-2xl">📷</div>
+                  <div className="grid h-20 w-20 place-items-center rounded-full bg-cmu-50 text-2xl">
+                    📷
+                  </div>
                 )}
                 <input
                   type="file"
@@ -410,7 +488,9 @@ export default function RegistrationForm() {
                   className="text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-cmu-600 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white"
                 />
               </div>
-              <p className="mt-2 text-xs text-cmu-900/50">รองรับ JPG/PNG ขนาดไม่เกิน 2 MB</p>
+              <p className="mt-2 text-xs text-cmu-900/50">
+                รองรับ JPG/PNG ขนาดไม่เกิน 2 MB
+              </p>
             </Field>
           </div>
         )}
@@ -418,7 +498,9 @@ export default function RegistrationForm() {
         {/* ===== STEP 4 ===== */}
         {step === 3 && (
           <div className="space-y-5">
-            <h2 className="text-lg font-bold text-cmu-900">ตรวจสอบข้อมูลก่อนยืนยัน</h2>
+            <h2 className="text-lg font-bold text-cmu-900">
+              ตรวจสอบข้อมูลก่อนยืนยัน
+            </h2>
             <dl className="grid gap-x-6 gap-y-3 rounded-xl bg-cmu-50/70 p-5 text-sm sm:grid-cols-2">
               <Row k="ชื่อ-นามสกุล" v={`${form.firstName} ${form.lastName}`} />
               <Row k="เพศ" v={form.gender === "male" ? "ชาย" : "หญิง"} />
@@ -427,17 +509,27 @@ export default function RegistrationForm() {
               <Row k="สัญชาติ" v={form.nationality} />
               <Row k="อีเมล" v={form.email} />
               <Row k="เบอร์โทร" v={form.phone} />
-              <Row k="ผู้ติดต่อฉุกเฉิน" v={`${form.emergencyName} (${form.emergencyPhone})`} />
-              <Row k="ประเภท" v={category ? `${category.name} ${category.distance}` : "-"} />
+              <Row
+                k="ผู้ติดต่อฉุกเฉิน"
+                v={`${form.emergencyName} (${form.emergencyPhone})`}
+              />
+              <Row
+                k="ประเภท"
+                v={category ? `${category.name} ${category.distance}` : "-"}
+              />
               <Row k="รุ่นการแข่งขัน" v={ageGroup?.label || "-"} />
-              <Row k="รูปแบบ" v={RACE_TYPES.find((t) => t.code === form.raceType)?.label} />
+              <Row
+                k="รูปแบบ"
+                v={RACE_TYPES.find((t) => t.code === form.raceType)?.label}
+              />
               <Row k="ขนาดเสื้อ" v={form.shirtSize} />
             </dl>
 
             <div className="flex items-center justify-between rounded-xl border-2 border-cmu-600 bg-white p-5">
               <span className="font-semibold text-cmu-900">ค่าสมัครรวม</span>
               <span className="text-2xl font-extrabold text-cmu-600">
-                {category ? category.price[form.raceType].toLocaleString() : 0} บาท
+                {category ? category.price[form.raceType].toLocaleString() : 0}{" "}
+                บาท
               </span>
             </div>
 
@@ -449,7 +541,8 @@ export default function RegistrationForm() {
                 className="mt-1 h-4 w-4 accent-cmu-600"
               />
               <span className="text-cmu-900/75">
-                ข้าพเจ้ายอมรับกติกาการแข่งขัน และรับรองว่าข้อมูลข้างต้นเป็นความจริง
+                ข้าพเจ้ายอมรับกติกาการแข่งขัน
+                และรับรองว่าข้อมูลข้างต้นเป็นความจริง
                 รวมถึงมีสุขภาพแข็งแรงพร้อมเข้าร่วมการแข่งขัน
               </span>
             </label>
@@ -457,7 +550,9 @@ export default function RegistrationForm() {
               <p className="text-sm text-red-600">{errors.acceptTerms}</p>
             )}
             {serverError && (
-              <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{serverError}</p>
+              <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+                {serverError}
+              </p>
             )}
           </div>
         )}
@@ -470,7 +565,8 @@ export default function RegistrationForm() {
             {/* บอกให้ชัดตั้งแต่แรกว่าเป็นการจำลอง เพื่อไม่ให้มีใครสแกนจ่ายจริง */}
             <p className="rounded-xl border border-gold-400 bg-gold-400/10 px-4 py-3 text-sm text-cmu-900">
               <b>โหมดสาธิต</b> — ขั้นตอนนี้เป็นการจำลองเพื่อแสดงเส้นทางการใช้งาน
-              ระบบไม่มีการตัดเงินจริงและไม่ได้เชื่อมต่อกับธนาคาร ไม่ต้องสแกนจ่ายจริง
+              ระบบไม่มีการตัดเงินจริงและไม่ได้เชื่อมต่อกับธนาคาร
+              ไม่ต้องสแกนจ่ายจริง
             </p>
 
             <div className="grid gap-6 sm:grid-cols-[240px_minmax(0,1fr)] sm:items-start">
@@ -489,9 +585,14 @@ export default function RegistrationForm() {
 
               <div className="space-y-4">
                 <div className="flex items-center justify-between rounded-xl border-2 border-cmu-600 bg-white p-5">
-                  <span className="font-semibold text-cmu-900">ยอดที่ต้องชำระ</span>
+                  <span className="font-semibold text-cmu-900">
+                    ยอดที่ต้องชำระ
+                  </span>
                   <span className="text-2xl font-extrabold text-cmu-600">
-                    {category ? category.price[form.raceType].toLocaleString() : 0} บาท
+                    {category
+                      ? category.price[form.raceType].toLocaleString()
+                      : 0}{" "}
+                    บาท
                   </span>
                 </div>
 
@@ -521,7 +622,9 @@ export default function RegistrationForm() {
             </div>
 
             {serverError && (
-              <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{serverError}</p>
+              <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+                {serverError}
+              </p>
             )}
           </div>
         )}
