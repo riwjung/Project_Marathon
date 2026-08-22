@@ -127,6 +127,57 @@ body::before {
   animation: loader-bob 2.6s ease-in-out infinite;
 }
 
+/* สั่งพิมพ์จากหน้า Virtual BIB ให้ได้เฉพาะตัวบัตร ไม่เอาทั้งหน้าเว็บ
+   ใช้ในทั้งหน้า /bib และหน้าผลลัพธ์หลังสมัครเสร็จ เพราะทั้งสองหน้าเรนเดอร์
+   คอมโพเนนต์เดียวกันที่มี id="virtual-bib" */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 18mm;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+  }
+
+  /* พื้นไล่สีของเว็บเป็น pseudo-element จึงไม่โดน `body *` ต้องปิดแยก */
+  body::before,
+  .soft-backdrop {
+    display: none !important;
+  }
+
+  /* ซ่อนทุกอย่างที่ไม่ใช่บัตร ไม่ใช่ของในบัตร และไม่ใช่กล่องที่ห่อบัตรอยู่
+     ต้องใช้ display:none ไม่ใช่ visibility:hidden เพราะ visibility ยังกินพื้นที่
+     เอกสารจะยังยาวเท่าเดิมแล้วพิมพ์ออกมาเป็นหน้าเปล่าตามมาอีกหน้า
+     :has() ทำให้เลือก "กล่องที่มีบัตรอยู่ข้างใน" ได้ จึงเก็บสายที่ห่อบัตรไว้ได้ครบ */
+  body *:not(:has(#virtual-bib), #virtual-bib, #virtual-bib *) {
+    display: none !important;
+  }
+
+  /* กล่องที่ห่อบัตรอยู่ ล้างระยะขอบและความกว้างออกให้หมด
+     ไม่งั้นบัตรจะถูกดันลงมาจากช่องว่างของ layout หน้าเว็บที่ไม่ได้พิมพ์แล้ว */
+  body :has(#virtual-bib) {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: auto !important;
+    max-width: none !important;
+    min-height: 0 !important;
+  }
+
+  #virtual-bib {
+    width: 118mm !important;
+    max-width: none !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    /* บังคับให้พิมพ์สีพื้นแถบหัวบัตรกับป้าย ONSITE ออกมาจริง
+       ไม่งั้นเบราว์เซอร์จะตัดพื้นหลังทิ้งเพื่อประหยัดหมึก */
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   /* ผู้ที่ตั้งค่าลดการเคลื่อนไหวยังได้เห็นเนื้อหาค่อย ๆ ปรากฏ
      แต่ตัดการ "เลื่อนขึ้น" ออก เพราะสิ่งที่รบกวนคือการเคลื่อนที่ ไม่ใช่การเฟด

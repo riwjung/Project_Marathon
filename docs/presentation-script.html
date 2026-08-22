@@ -1,0 +1,984 @@
+<meta charset="utf-8">
+<title>CMU Marathon Run Sheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap">
+
+<style>
+/* ── โทนเดียวกับเล่มรายงาน (docs/report-book.html) ─────────────────── */
+:root{
+  --cmu-50:#f6f2fb; --cmu-100:#ebe0f7; --cmu-300:#b993e0;
+  --cmu-500:#7b2fa8; --cmu-600:#6a2492; --cmu-700:#551b76; --cmu-900:#33104a;
+  --gold-400:#f5b731; --gold-700:#8f6410;
+  --ink:#1c1421;
+  --muted:#6b6376;
+  --dim:#8a8194;
+  --sheet:#fff;
+  --ground:#eceaf2;
+
+  --front:#6a2492;   /* cmu-600 */
+  --api:#8f6410;     /* gold-700 — ทองที่อ่านออกบนพื้นขาว */
+  --back:#4e7d63;    /* sage เข้มพอสำหรับพื้นขาว */
+  --alarm:#a83f28;   /* brick เข้มพอสำหรับพื้นขาว */
+  --ok:#3f7a53;
+
+  --display:"Poppins","Noto Sans Thai",system-ui,sans-serif;
+  --body:"Noto Sans Thai","Poppins",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--ground);color:var(--ink);
+  font-family:var(--body);font-size:16px;line-height:1.65
+}
+.sheet{
+  max-width:1000px;margin:28px auto;background:var(--sheet);
+  padding:0 clamp(22px,5vw,64px) 72px;
+  box-shadow:0 2px 18px rgba(51,16,74,.10);border-radius:2px
+}
+
+/* ── หัวเรื่อง ───────────────────────────────────────────────────── */
+.masthead{padding:56px 0 30px}
+.kicker{
+  font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--gold-700);margin:0 0 12px;font-weight:600
+}
+h1{
+  font-family:var(--display);font-weight:800;font-size:clamp(30px,4.6vw,44px);
+  line-height:1.18;letter-spacing:-.015em;margin:0;color:var(--cmu-900);text-wrap:balance
+}
+.rule{height:3px;width:54px;background:var(--gold-400);border-radius:2px;margin:16px 0 0}
+.sub{color:var(--muted);max-width:64ch;margin:18px 0 0;font-size:15px}
+
+/* ── แถบสัดส่วนเวลา ─────────────────────────────────────────────── */
+.split{margin:30px 0 0}
+.split-bar{display:flex;height:11px;border-radius:99px;overflow:hidden;background:var(--cmu-100)}
+.split-legend{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:13px;font-size:13px;color:var(--muted)}
+.split-legend b{color:var(--ink);font-weight:600}
+.dot{width:9px;height:9px;border-radius:99px;display:inline-block;margin-right:8px;vertical-align:1px}
+
+/* ── ป้ายกำกับ ─────────────────────────────────────────────────── */
+.tag{
+  font-family:var(--mono);font-size:10px;letter-spacing:.11em;text-transform:uppercase;
+  padding:3px 8px;border-radius:5px;white-space:nowrap;font-weight:600
+}
+.tag-do{background:#fdf3dd;color:var(--gold-700)}
+.tag-warn{background:#fbeae5;color:var(--alarm)}
+
+.pill{
+  font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:99px;white-space:nowrap;
+  display:inline-block
+}
+.pill-ok{background:#e6f2ea;color:var(--ok)}
+.pill-weak{background:#fdf3dd;color:var(--gold-700)}
+.pill-gap{background:#fbeae5;color:var(--alarm)}
+
+/* ── หัวช่วงผู้พูด ─────────────────────────────────────────────── */
+.speaker{margin:60px 0 0}
+.speaker-head{
+  display:flex;align-items:baseline;flex-wrap:wrap;gap:8px 18px;
+  padding-bottom:14px;border-bottom:2px solid var(--cmu-100)
+}
+.speaker-role{font-family:var(--display);font-weight:700;font-size:25px;letter-spacing:-.01em;margin:0}
+.speaker-who{color:var(--muted);font-size:14px}
+.speaker-time{
+  margin-left:auto;font-family:var(--mono);font-size:14px;font-weight:600;
+  font-variant-numeric:tabular-nums
+}
+
+/* ── การ์ดคิว ──────────────────────────────────────────────────── */
+.cue{display:grid;grid-template-columns:92px 1fr;gap:22px;padding:24px 0;border-bottom:1px solid var(--cmu-100)}
+.cue:last-child{border-bottom:0}
+.spine{text-align:right}
+.clock{
+  font-family:var(--mono);font-size:15px;font-weight:600;color:var(--cmu-900);
+  font-variant-numeric:tabular-nums;display:block
+}
+.dur{font-family:var(--mono);font-size:11.5px;color:var(--dim);font-variant-numeric:tabular-nums;display:block;margin-top:2px}
+.slideno{
+  display:inline-block;margin-top:11px;padding:4px 9px;border-radius:6px;
+  border:1px solid var(--cmu-100);background:var(--cmu-50);
+  font-family:var(--mono);font-size:11px;color:var(--cmu-700);white-space:nowrap
+}
+
+.cue-body h3{
+  font-family:var(--display);font-weight:700;font-size:19px;margin:0 0 11px;
+  color:var(--cmu-900);letter-spacing:-.01em;text-wrap:balance
+}
+.cue-body ul{margin:0 0 13px;padding-left:20px}
+.cue-body li{margin-bottom:6px}
+.cue-body li::marker{color:var(--cmu-300)}
+.cue-body p{margin:0 0 11px}
+.cue-body b{font-weight:700;color:var(--cmu-900)}
+code{font-family:var(--mono);font-size:12.5px;background:var(--cmu-50);padding:2px 6px;border-radius:5px;color:var(--cmu-700)}
+
+.block{border-left:3px solid;padding:11px 0 11px 15px;margin:0 0 13px;background:#fcfaff}
+.block-do{border-color:var(--gold-400);background:#fffdf6}
+.block-warn{border-color:var(--alarm);background:#fffaf8}
+.block-head{display:flex;align-items:center;gap:10px;margin-bottom:7px;flex-wrap:wrap}
+.block ul,.block p{margin-bottom:0}
+.block ul{padding-left:19px}
+
+.say{font-size:15.5px}
+.say em{font-style:normal;font-weight:600;color:var(--cmu-900);box-shadow:inset 0 -.4em 0 var(--cmu-100)}
+
+/* ── ส่วนอื่น ─────────────────────────────────────────────────── */
+.section{margin:70px 0 0}
+.section > h2{
+  font-family:var(--display);font-weight:700;font-size:26px;margin:0 0 6px;
+  color:var(--cmu-900);letter-spacing:-.01em
+}
+.section > .lede{color:var(--muted);margin:12px 0 24px;max-width:66ch}
+
+.tablewrap{overflow-x:auto;border:1px solid var(--cmu-100);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:600px}
+th{
+  text-align:left;background:var(--cmu-100);color:var(--cmu-900);font-weight:700;
+  padding:11px 15px;font-size:13px;border-bottom:2px solid var(--cmu-300)
+}
+td{padding:11px 15px;border-bottom:1px solid var(--cmu-100);vertical-align:top;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+tbody tr:nth-child(even) td{background:#faf8fd}
+td b{color:var(--ink);font-weight:600}
+.who-cell{white-space:nowrap;font-weight:700}
+.c{text-align:center}
+
+.issues{display:grid;gap:13px}
+.issue{
+  display:grid;grid-template-columns:34px 1fr;gap:15px;
+  background:var(--cmu-50);border:1px solid var(--cmu-100);border-radius:11px;padding:17px 19px
+}
+.issue-n{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--alarm);padding-top:2px;font-variant-numeric:tabular-nums}
+.issue h4{font-family:var(--display);font-weight:600;font-size:16px;margin:0 0 6px;color:var(--cmu-900)}
+.issue p{margin:0;color:var(--muted);font-size:14.5px}
+.issue p + p{margin-top:7px}
+.issue b{color:var(--ink);font-weight:600}
+
+/* ── แพตช์สไลด์ ────────────────────────────────────────────────── */
+.patch{border:1px solid var(--cmu-100);border-radius:11px;overflow:hidden;margin-bottom:16px}
+.patch-top{
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  background:var(--cmu-50);padding:12px 18px;border-bottom:1px solid var(--cmu-100)
+}
+.patch-slide{
+  font-family:var(--mono);font-size:11.5px;font-weight:600;color:#fff;
+  background:var(--cmu-600);padding:4px 10px;border-radius:6px;white-space:nowrap
+}
+.patch-title{font-family:var(--display);font-weight:600;font-size:15.5px;color:var(--cmu-900)}
+.patch-fix{margin-left:auto;font-size:12px;color:var(--muted)}
+.patch-body{padding:16px 18px}
+.where{
+  font-size:13px;color:var(--muted);margin:0 0 12px;
+  padding-left:13px;border-left:2px solid var(--cmu-300)
+}
+.where b{color:var(--cmu-900)}
+.ba{display:grid;gap:11px}
+.ba-row{display:grid;grid-template-columns:58px 1fr;gap:13px;align-items:start}
+.ba-lab{
+  font-family:var(--mono);font-size:10px;letter-spacing:.09em;text-transform:uppercase;
+  font-weight:600;padding-top:9px
+}
+.ba-old .ba-lab{color:var(--alarm)}
+.ba-new .ba-lab{color:var(--ok)}
+.ba-text{padding:9px 13px;border-radius:8px;font-size:14.5px;line-height:1.6}
+.ba-old .ba-text{background:#fbf5f4;color:var(--muted);text-decoration:line-through;text-decoration-color:#d9b0a6}
+.ba-new .ba-text{background:#f1f8f3;color:var(--ink);border:1px solid #d5e8dc}
+.ba-new .ba-text b{color:var(--cmu-900)}
+.newslide{background:#fffdf6;border:1px solid #f0dfae;border-radius:9px;padding:14px 17px;font-size:14.5px}
+.newslide h5{font-family:var(--display);font-size:14.5px;margin:0 0 9px;color:var(--cmu-900);font-weight:700}
+.newslide ul{margin:0;padding-left:19px}
+.newslide li{margin-bottom:6px}
+
+.checks{display:grid;gap:10px;list-style:none;padding:0;margin:0}
+.checks li{
+  display:grid;grid-template-columns:20px 1fr;gap:13px;align-items:start;
+  background:var(--cmu-50);border:1px solid var(--cmu-100);border-radius:9px;
+  padding:13px 16px;font-size:14.5px
+}
+.box{width:14px;height:14px;border:1.5px solid var(--cmu-500);border-radius:4px;margin-top:4px;display:block}
+.checks b{color:var(--cmu-900)}
+
+footer{margin-top:70px;padding-top:22px;border-top:1px solid var(--cmu-100);color:var(--dim);font-size:13px}
+
+@media (max-width:640px){
+  .sheet{margin:0;border-radius:0}
+  .cue{grid-template-columns:1fr;gap:9px}
+  .spine{text-align:left;display:flex;align-items:center;gap:12px}
+  .slideno{margin-top:0}
+}
+
+@media print{
+  body{background:#fff}
+  .sheet{max-width:none;margin:0;box-shadow:none;padding:0}
+  .masthead{padding:0 0 16px}
+  h1{font-size:26px}
+  .cue,.issue,.checks li,.tablewrap{break-inside:avoid}
+  .speaker{margin-top:32px}
+  footer{display:none}
+}
+</style>
+
+<div class="sheet">
+
+<header class="masthead">
+  <p class="kicker">953712 Software Frontend Development</p>
+  <h1>CMU Marathon 2026<br>สคริปต์นำเสนอ 10 นาที</h1>
+  <div class="rule"></div>
+  <p class="sub">
+    ลำดับคิวตามสไลด์จริงในเด็ค Modern Universe แบ่งผู้พูด 3 คน
+    ตัวเลขทางซ้ายคือ<b>เวลาสะสม</b>ตั้งแต่เริ่มพูด ไม่ใช่ความยาวของช่วง
+    ถ้าเลยกว่าที่เขียนไว้เกิน 20 วินาที ให้ตัดคิวที่ทำเครื่องหมายไว้ทิ้ง อย่าพูดเร็วขึ้น
+  </p>
+
+  <div class="split">
+    <div class="split-bar" role="img" aria-label="สัดส่วนเวลา FrontEnd 3 นาที 40 วินาที, API 2 นาที 50 วินาที, BackEnd 2 นาที 50 วินาที, เวลาสำรอง 40 วินาที">
+      <span style="width:36.7%;background:var(--front)"></span>
+      <span style="width:28.3%;background:var(--gold-400)"></span>
+      <span style="width:28.3%;background:var(--back)"></span>
+      <span style="width:6.7%;background:var(--cmu-300)"></span>
+    </div>
+    <div class="split-legend">
+      <span><i class="dot" style="background:var(--front)"></i>FrontEnd <b>3:40</b></span>
+      <span><i class="dot" style="background:var(--gold-400)"></i>API <b>2:50</b></span>
+      <span><i class="dot" style="background:var(--back)"></i>BackEnd · เศวตฉัตร <b>2:50</b></span>
+      <span><i class="dot" style="background:var(--cmu-300)"></i>สำรอง / ถาม-ตอบ <b>0:40</b></span>
+    </div>
+  </div>
+</header>
+
+<!-- ══════════════════ AUDIT ══════════════════ -->
+<section class="section" id="audit">
+  <h2>สไลด์ครอบคลุมโจทย์ครบหรือยัง</h2>
+  <p class="lede">
+    เทียบสไลด์ 16 แผ่นที่มีในโฟลเดอร์กับข้อกำหนดของโจทย์ทีละข้อ
+    <b>ครบ</b> = มีสไลด์รองรับชัดเจน · <b>อ่อน</b> = มีร่องรอยในภาพแต่ไม่มีคำอธิบายหรือหัวข้อกำกับ ·
+    <b>ขาด</b> = ไม่มีสไลด์ไหนพูดถึงเลย
+  </p>
+
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:30%">ข้อกำหนดตามโจทย์</th>
+          <th style="width:15%">สไลด์ที่รองรับ</th>
+          <th class="c" style="width:11%">สถานะ</th>
+          <th>หมายเหตุ</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>วิเคราะห์เว็บตัวอย่าง จุดเด่น 3 จุดที่ควรปรับปรุง 3</b></td>
+          <td>4, 6, 7, 8</td>
+          <td class="c"><span class="pill pill-ok">ครบ</span></td>
+          <td>ทำเกินโจทย์ วิเคราะห์ 2 เว็บ ทั้ง CMU Chiang Mai Marathon และ Scenic Marathon</td>
+        </tr>
+        <tr>
+          <td><b>จัดกลุ่มข้อมูล</b> (Information Architecture)</td>
+          <td>—</td>
+          <td class="c"><span class="pill pill-gap">ขาด</span></td>
+          <td>โจทย์ข้อนี้มีสองส่วนคือ จัดกลุ่มข้อมูล + ทำ Sitemap สไลด์มีแต่ Sitemap ยังไม่มีแผ่นที่แสดงว่าแบ่งข้อมูลเป็น 5 กลุ่มแล้วกระจายไปหน้าไหนบ้าง</td>
+        </tr>
+        <tr>
+          <td><b>ออกแบบ Sitemap</b></td>
+          <td>9</td>
+          <td class="c"><span class="pill pill-ok">ครบ</span></td>
+          <td>ไดอะแกรมดีมาก แบ่ง Public / Staff / API Layer ชัด</td>
+        </tr>
+        <tr>
+          <td><b>ข้อมูลสำคัญที่เป็นประโยชน์ต่อนักวิ่ง</b></td>
+          <td>3, 10</td>
+          <td class="c"><span class="pill pill-weak">อ่อน</span></td>
+          <td>พูดกว้าง ๆ ว่า &ldquo;เนื้อหาอ่านง่าย&rdquo; แต่ไม่มีแผ่นที่ลิสต์ว่าเว็บมีข้อมูลอะไรบ้าง เช่น ประเภทการแข่งขัน เส้นทาง จุดบริการน้ำ หน่วยแพทย์ ที่จอดรถ ของที่ระลึก FAQ</td>
+        </tr>
+        <tr>
+          <td><b>ฟอร์มรับข้อมูล 3 กลุ่ม</b></td>
+          <td>12</td>
+          <td class="c"><span class="pill pill-weak">อ่อน</span></td>
+          <td>มีภาพฟอร์มครบ แต่ไม่ได้บอกว่าข้อมูลที่รับแบ่งเป็น 3 กลุ่มตามโจทย์ ควรเติมคำกำกับใต้ภาพทั้งสาม</td>
+        </tr>
+        <tr>
+          <td><b>ตรวจสอบอายุตามรุ่นการแข่งขัน</b></td>
+          <td>12</td>
+          <td class="c"><span class="pill pill-weak">อ่อน</span></td>
+          <td>ไม่มีภาพผลการตรวจอายุ (กล่องเขียวผ่าน / กล่องแดงไม่ผ่าน) และไม่มีตารางเกณฑ์อายุขั้นต่ำกับรุ่นอายุ ทั้งที่เป็นข้อที่ระบบทำได้ดีที่สุด</td>
+        </tr>
+        <tr>
+          <td><b>Virtual BIB มีข้อมูลครบ 5 อย่าง</b></td>
+          <td>13</td>
+          <td class="c"><span class="pill pill-weak">อ่อน</span></td>
+          <td>ภาพการ์ดครบ แต่บูลเล็ตระบุผิด ขาด <b>รูปภาพ</b> กับ <b>สัญชาติ</b> และเกินมา 2 ข้อ ดูรายละเอียดในข้อ 1 ของหัวข้อถัดไป</td>
+        </tr>
+        <tr>
+          <td><b>เก็บข้อมูลลงไฟล์ JSON</b></td>
+          <td>9 (กล่องในไดอะแกรม)</td>
+          <td class="c"><span class="pill pill-gap">ขาด</span></td>
+          <td>ไม่มีสไลด์ไหนอธิบายเลย มีแค่กล่อง JSON Data Store อยู่ในไดอะแกรม Sitemap เป็นข้อกำหนดที่โจทย์ระบุชัด ควรมีแผ่นของตัวเอง</td>
+        </tr>
+        <tr>
+          <td><b>ดูรายการผู้สมัคร แยก Onsite / Virtual</b></td>
+          <td>14</td>
+          <td class="c"><span class="pill pill-ok">ครบ</span></td>
+          <td>เห็นแท็บและการ์ดสรุป 4 ใบในภาพ</td>
+        </tr>
+        <tr>
+          <td><b>ค้นหาตาม BIB / ชื่อ / รุ่น</b></td>
+          <td>14</td>
+          <td class="c"><span class="pill pill-weak">อ่อน</span></td>
+          <td>เห็นช่องค้นหาในภาพ แต่ไม่มีคำกำกับว่าค้นได้ 3 แบบตามที่โจทย์กำหนด</td>
+        </tr>
+        <tr>
+          <td><b>เปลี่ยนแปลงข้อมูลนักวิ่ง</b></td>
+          <td>14 (ปุ่มในภาพ)</td>
+          <td class="c"><span class="pill pill-gap">ขาด</span></td>
+          <td>เห็นแค่ปุ่ม &ldquo;แก้ไข&rdquo; ท้ายแถว ไม่มีภาพหน้าต่างแก้ไข และไม่มีบูลเล็ตพูดถึง ทั้งที่เป็นข้อกำหนดแยกข้อหนึ่ง</td>
+        </tr>
+        <tr>
+          <td><b>Interactive ที่ทำให้เว็บน่าสนใจ</b></td>
+          <td>18</td>
+          <td class="c"><span class="pill pill-ok">ครบ</span></td>
+          <td>ระบุ 3 อย่าง พร้อมภาพประกอบ</td>
+        </tr>
+        <tr>
+          <td><b>API Module ที่สร้างเอง</b></td>
+          <td>18, 19</td>
+          <td class="c"><span class="pill pill-ok">ครบ</span></td>
+          <td>มีทั้งรายการ endpoint ไดอะแกรม และตัวอย่าง JSON ที่ตอบกลับจริง</td>
+        </tr>
+        <tr>
+          <td><b>เรียกใช้ External API</b></td>
+          <td>18, 19</td>
+          <td class="c"><span class="pill pill-ok">ครบ</span></td>
+          <td>Open-Meteo พร้อมการ์ดสภาพอากาศและ AQI</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="lede" style="margin-top:22px">
+    <b>สรุป 6 ครบ · 5 อ่อน · 3 ขาด</b> จาก 14 ข้อ
+    ข้อที่ต้องรีบที่สุดคือ <b>เก็บข้อมูล JSON</b> และ <b>เปลี่ยนแปลงข้อมูลนักวิ่ง</b>
+    เพราะเป็นข้อกำหนดที่โจทย์ระบุตรง ๆ แต่ไม่มีสไลด์รองรับเลย
+    ส่วนที่ขึ้นสถานะ <b>อ่อน</b> ส่วนใหญ่แก้ได้ด้วยการเติมคำกำกับใต้ภาพที่มีอยู่แล้ว ไม่ต้องทำสไลด์ใหม่
+  </p>
+
+  <div class="block block-warn" style="margin-top:18px">
+    <div class="block-head"><span class="tag tag-warn">ระวัง</span></div>
+    <p>ผลนี้ประเมินจากสไลด์ <b>16 แผ่นที่มีในโฟลเดอร์</b> โดยขาดไฟล์เลข 5, 11, 15, 16 และ 17
+      ถ้าห้าแผ่นนั้นมีอยู่จริงและครอบคลุมข้อที่ขึ้นว่าขาด ส่งมาให้ดู เดี๋ยวผมประเมินใหม่</p>
+  </div>
+</section>
+
+<!-- ══════════════════ แพตช์สไลด์ ══════════════════ -->
+<section class="section" id="patch">
+  <h2>ต้องเติมคำอะไรลงในสไลด์บ้าง</h2>
+  <p class="lede">
+    ชี้ทีละจุดว่าอยู่ตรงไหนของสไลด์ และพิมพ์ว่าอะไร ข้อความในกล่องเขียวก๊อปวางได้เลย
+    <b>7 จุดแรกไม่ต้องทำสไลด์ใหม่</b> แค่แก้ข้อความบนแผ่นเดิม ใช้เวลารวมไม่เกิน 20 นาที
+  </p>
+
+  <!-- สไลด์ 9 -->
+  <div class="patch">
+    <div class="patch-top">
+      <span class="patch-slide">สไลด์ 9</span>
+      <span class="patch-title">Site Map</span>
+      <span class="patch-fix">ปิดข้อ &ldquo;จัดกลุ่มข้อมูล&rdquo; ที่ขึ้นว่าขาด</span>
+    </div>
+    <div class="patch-body">
+      <p class="where"><b>ตำแหน่ง</b> ใต้กรอบไดอะแกรมสีขาว ตรงพื้นที่ว่างด้านล่างของสไลด์ เพิ่มเป็นข้อความบรรทัดเดียว</p>
+      <div class="ba">
+        <div class="ba-row ba-new">
+          <span class="ba-lab">เพิ่ม</span>
+          <div class="ba-text">ก่อนออกแบบ Sitemap เราจัดกลุ่มข้อมูลทั้งหมดเป็น <b>5 กลุ่ม</b> — ข้อมูลชักจูงใจ · ข้อมูลประกอบการตัดสินใจ · ข้อมูลเตรียมตัว · ข้อมูลเชิงธุรกรรม · ข้อมูลไขข้อสงสัย แล้วกระจายไป 7 หน้า โดยให้แต่ละหน้ามีหน้าที่เดียวชัดเจน</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- สไลด์ 10 -->
+  <div class="patch">
+    <div class="patch-top">
+      <span class="patch-slide">สไลด์ 10</span>
+      <span class="patch-title">Our Website</span>
+      <span class="patch-fix">ปิดข้อ &ldquo;ข้อมูลสำคัญสำหรับนักวิ่ง&rdquo; ที่ขึ้นว่าอ่อน</span>
+    </div>
+    <div class="patch-body">
+      <p class="where"><b>ตำแหน่ง</b> บูลเล็ตที่ 2 ในกรอบม่วงทางขวา หัวข้อ &ldquo;เนื้อหาอ่านง่าย&rdquo; — เปลี่ยนข้อความทั้งบูลเล็ต</p>
+      <div class="ba">
+        <div class="ba-row ba-old">
+          <span class="ba-lab">ของเดิม</span>
+          <div class="ba-text">เนื้อหาอ่านง่าย: จัดวางโครงสร้างหน้าเว็บอย่างชัดเจน แบ่งเป็นส่วน ๆ เพื่อให้อ่านและทำความเข้าใจได้สะดวก รวมถึงการแยกหน้าเพิ่มเติมสำหรับรายละเอียด</div>
+        </div>
+        <div class="ba-row ba-new">
+          <span class="ba-lab">แก้เป็น</span>
+          <div class="ba-text"><b>เนื้อหาครบและอ่านง่าย:</b> รวมข้อมูลที่นักวิ่งต้องใช้จริงไว้ครบ — ประเภทการแข่งขันและค่าสมัคร เส้นทางและจุดบริการน้ำ หน่วยแพทย์ ที่จอดรถ ของที่ระลึก กำหนดการรับ BIB และคำถามที่พบบ่อย โดยแยกเป็นหน้า ๆ ตามหน้าที่ ไม่ยัดรวมหน้าเดียว</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- สไลด์ 12 -->
+  <div class="patch">
+    <div class="patch-top">
+      <span class="patch-slide">สไลด์ 12</span>
+      <span class="patch-title">ระบบลงทะเบียนนักวิ่ง</span>
+      <span class="patch-fix">ปิดข้อ &ldquo;ฟอร์มรับข้อมูล 3 กลุ่ม&rdquo;</span>
+    </div>
+    <div class="patch-body">
+      <p class="where"><b>ตำแหน่ง ก</b> ใต้หัวข้อ &ldquo;ระบบลงทะเบียนนักวิ่ง&rdquo; มุมบนซ้าย เพิ่มบรรทัดรองก่อนถึงแถวการ์ด 3 ใบ</p>
+      <div class="ba" style="margin-bottom:16px">
+        <div class="ba-row ba-new">
+          <span class="ba-lab">เพิ่ม</span>
+          <div class="ba-text">ฟอร์ม 5 ขั้นตอน รับข้อมูล <b>3 กลุ่ม</b> — ข้อมูลการแข่งขัน · ข้อมูลส่วนบุคคล · ข้อมูลสำหรับวันแข่งขัน แล้วจบด้วยขั้นชำระเงิน</div>
+        </div>
+      </div>
+
+      <p class="where"><b>ตำแหน่ง ข</b> คำบรรยายใต้การ์ดทั้ง 3 ใบ — เติมชื่อกลุ่มข้อมูลนำหน้าคำเดิม</p>
+      <div class="ba">
+        <div class="ba-row ba-old">
+          <span class="ba-lab">ของเดิม</span>
+          <div class="ba-text">เลือกประเภทและรูปแบบการแข่งขัน &nbsp;·&nbsp; กรอกข้อมูลผู้สมัคร &nbsp;·&nbsp; ตรวจสอบและยืนยัน</div>
+        </div>
+        <div class="ba-row ba-new">
+          <span class="ba-lab">แก้เป็น</span>
+          <div class="ba-text">
+            <b>กลุ่มที่ 1 ข้อมูลการแข่งขัน</b><br>เลือกประเภทและรูปแบบ Onsite / Virtual<br><br>
+            <b>กลุ่มที่ 2 ข้อมูลส่วนบุคคล</b><br>ชื่อ เพศ วันเกิด สัญชาติ อีเมล เบอร์โทร<br><br>
+            <b>ตรวจสอบและยืนยัน</b><br>พร้อมกลุ่มที่ 3 ข้อมูลสำหรับวันแข่ง — ขนาดเสื้อ รูปถ่าย ผู้ติดต่อฉุกเฉิน กรุ๊ปเลือด
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- สไลด์ 12 เพิ่ม -->
+  <div class="patch">
+    <div class="patch-top">
+      <span class="patch-slide">สไลด์ 12</span>
+      <span class="patch-title">การตรวจสอบอายุ</span>
+      <span class="patch-fix">ปิดข้อ &ldquo;ตรวจสอบอายุตามรุ่นการแข่งขัน&rdquo;</span>
+    </div>
+    <div class="patch-body">
+      <p class="where"><b>ทางที่ดีที่สุด</b> ทำสไลด์ใหม่ 1 แผ่นแทรกหลังสไลด์ 12 เพราะข้อนี้เป็นข้อกำหนดของโจทย์และเป็นจุดที่ระบบทำได้ดีที่สุด แต่ไม่มีภาพพิสูจน์เลย</p>
+      <div class="newslide" style="margin-bottom:16px">
+        <h5>สไลด์ใหม่ — &ldquo;การตรวจสอบอายุตามรุ่นการแข่งขัน&rdquo;</h5>
+        <ul>
+          <li>วางภาพคู่กันซ้าย-ขวา ใช้ <code>docs/images/print/07-age-check-pass.png</code> (กล่องเขียว) และ <code>08-age-check-fail.png</code> (กล่องแดง)</li>
+          <li>คำบรรยายซ้าย — <b>ผ่านเกณฑ์ ระบบระบุรุ่นอายุที่จะลงแข่งให้ทันที</b></li>
+          <li>คำบรรยายขวา — <b>ไม่ผ่านเกณฑ์ ระบบบอกอายุที่มีและเกณฑ์ที่ต้องการ แจ้งทันทีที่กรอกวันเกิด</b></li>
+          <li>แถบล่างสุด — <b>คำนวณจากอายุ ณ วันแข่งขัน ไม่ใช่วันที่สมัคร ตามกติกางานวิ่งสากล · Fun Run 8 ปี · Mini 15 ปี · Half 16 ปี · Marathon 18 ปี · รวม 18 รุ่นอายุ</b></li>
+        </ul>
+      </div>
+
+      <p class="where"><b>ถ้าไม่ทันจริง ๆ</b> เพิ่มกล่องข้อความเล็ก ๆ ข้างการ์ดใบกลางของสไลด์ 12 แทน</p>
+      <div class="ba">
+        <div class="ba-row ba-new">
+          <span class="ba-lab">เพิ่ม</span>
+          <div class="ba-text">กรอกวันเกิดแล้วระบบคำนวณ <b>อายุ ณ วันแข่งขัน</b> ทันที ผ่านเกณฑ์ขึ้นกล่องเขียวพร้อมระบุรุ่นอายุ ไม่ผ่านขึ้นกล่องแดงพร้อมบอกเกณฑ์ที่ต้องการ</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- สไลด์ 13 -->
+  <div class="patch">
+    <div class="patch-top">
+      <span class="patch-slide">สไลด์ 13</span>
+      <span class="patch-title">Virtual BIB</span>
+      <span class="patch-fix">ปิดข้อ &ldquo;Virtual BIB ครบ 5 อย่าง&rdquo; — สำคัญที่สุด</span>
+    </div>
+    <div class="patch-body">
+      <p class="where"><b>ตำแหน่ง</b> บูลเล็ต 5 ข้อทางซ้ายของสไลด์ ใต้หัวข้อ &ldquo;Virtual BIB&rdquo; — แก้ทั้ง 5 บรรทัด</p>
+      <div class="ba">
+        <div class="ba-row ba-old">
+          <span class="ba-lab">ของเดิม</span>
+          <div class="ba-text">หมายเลข BIB · ชื่อ – นามสกุล · รุ่นการแข่งขัน · ประเภทการแข่งขัน · ขนาดเสื้อ</div>
+        </div>
+        <div class="ba-row ba-new">
+          <span class="ba-lab">แก้เป็น</span>
+          <div class="ba-text">
+            หมายเลข BIB<br>
+            <b>รูปภาพผู้สมัคร</b><br>
+            <b>สัญชาติ</b><br>
+            ชื่อ – นามสกุล<br>
+            รุ่นการแข่งขัน
+          </div>
+        </div>
+        <div class="ba-row ba-new">
+          <span class="ba-lab">เพิ่ม</span>
+          <div class="ba-text">
+            <span style="font-size:13px;color:var(--muted)">บรรทัดเล็กใต้บูลเล็ต หรือใส่ในกรอบขาวที่มีอยู่แล้วด้านล่าง</span><br>
+            ครบ <b>5 รายการตามที่โจทย์กำหนด</b> และเพิ่มข้อมูลที่ใช้จริงในวันแข่งอีก 4 อย่าง — ประเภทการแข่งขัน ขนาดเสื้อ เวลาปล่อยตัว และกรุ๊ปเลือด
+          </div>
+        </div>
+      </div>
+      <p class="where" style="margin:14px 0 0;border-color:var(--gold-400)">
+        วิธีนี้ยังได้พูดถึง <b>ประเภทการแข่งขัน</b> กับ <b>ขนาดเสื้อ</b> เหมือนเดิม
+        แต่ย้ายไปเป็นของแถม ทำให้ 5 ข้อหลักตรงกับโจทย์เป๊ะ
+      </p>
+    </div>
+  </div>
+
+  <!-- สไลด์ 14 -->
+  <div class="patch">
+    <div class="patch-top">
+      <span class="patch-slide">สไลด์ 14</span>
+      <span class="patch-title">ระบบจัดการผู้สมัครสำหรับ Admin</span>
+      <span class="patch-fix">ปิดข้อ &ldquo;ค้นหา 3 แบบ&rdquo; และ &ldquo;เปลี่ยนแปลงข้อมูลนักวิ่ง&rdquo;</span>
+    </div>
+    <div class="patch-body">
+      <p class="where"><b>ตำแหน่ง ก</b> คำบรรยายใต้ภาพ Dashboard ทางขวา</p>
+      <div class="ba" style="margin-bottom:16px">
+        <div class="ba-row ba-old">
+          <span class="ba-lab">ของเดิม</span>
+          <div class="ba-text">ดูสถิติผู้สมัคร ค้นหา คัดกรองและแก้ไขข้อมูลผู้สมัคร</div>
+        </div>
+        <div class="ba-row ba-new">
+          <span class="ba-lab">แก้เป็น</span>
+          <div class="ba-text">ดูสถิติผู้สมัคร · แยกแท็บ <b>Onsite / Virtual</b> · ค้นหาด้วย <b>หมายเลข BIB ชื่อนักวิ่ง หรือรุ่นการแข่งขัน</b></div>
+        </div>
+      </div>
+
+      <p class="where"><b>ตำแหน่ง ข</b> เพิ่มภาพที่สามลงบนสไลด์ หรือแทรกเป็นสไลด์ใหม่ต่อจากสไลด์ 14 — ข้อ &ldquo;เปลี่ยนแปลงข้อมูลนักวิ่ง&rdquo; เป็นข้อกำหนดแยกข้อหนึ่งแต่ตอนนี้เห็นแค่ปุ่มในตาราง</p>
+      <div class="newslide">
+        <h5>ภาพที่ต้องใช้ — มีอยู่แล้ว ไม่ต้องแคปใหม่</h5>
+        <ul>
+          <li>ไฟล์ <code>docs/images/print/17-admin-edit.png</code> (ภาพที่ 29 ในเล่มรายงาน)</li>
+          <li>คำบรรยาย — <b>แก้ไขข้อมูลนักวิ่งได้ 10 ฟิลด์ แก้วันเกิดแล้วระบบคำนวณรุ่นอายุใหม่ทันที ถ้าอายุไม่ตรงเกณฑ์ของประเภทที่เลือก ปุ่มบันทึกจะถูกปิดพร้อมคำอธิบาย</b></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- สไลด์ใหม่ -->
+  <div class="patch">
+    <div class="patch-top">
+      <span class="patch-slide">สไลด์ใหม่</span>
+      <span class="patch-title">แทรกระหว่างสไลด์ 14 กับ 18</span>
+      <span class="patch-fix">ปิดข้อ &ldquo;เก็บข้อมูล JSON&rdquo; + ได้สไลด์ผลทดสอบที่ยังไม่มี</span>
+    </div>
+    <div class="patch-body">
+      <p class="where">
+        <b>คุ้มที่สุดในบรรดาทั้งหมด</b> แผ่นเดียวปิดช่องว่างได้ 2 เรื่อง และเป็นช่วงที่ผมกันเวลาไว้ให้แล้วในคิว 7:40
+        ตำแหน่งเลข 15–17 ที่หายไปพอดี
+      </p>
+      <div class="newslide">
+        <h5>สไลด์ใหม่ — &ldquo;การเก็บข้อมูลและการทดสอบระบบ&rdquo;</h5>
+        <p style="margin:0 0 10px;font-size:13.5px;color:var(--muted)">วาง 3 กล่องเรียงแนวนอนแบบเดียวกับสไลด์ 18</p>
+        <ul>
+          <li><b>กล่องที่ 1 · เก็บลงไฟล์ JSON</b><br>
+            ข้อมูลผู้สมัครทั้งหมดเก็บใน <code>data/registrations.json</code> เขียนลงไฟล์ชั่วคราวก่อนแล้วเปลี่ยนชื่อทับ ไฟล์จึงไม่เสียหายแม้เขียนไม่จบ</li>
+          <li><b>กล่องที่ 2 · กันข้อมูลชนกัน</b><br>
+            จัดการ อ่าน-แก้ไข-เขียน ให้ต่อกันเป็นคิวเดียว สมัครพร้อมกันข้อมูลไม่หาย และหมายเลข BIB ไม่มีทางซ้ำ</li>
+          <li><b>กล่องที่ 3 · ผลการทดสอบ</b><br>
+            ชุดทดสอบอัตโนมัติ <b>34 กรณี 7 กลุ่ม ผ่าน 34 / 34</b> ครอบคลุมกรณีปกติ กรณีขอบเขต กรณีข้อมูลผิด และกรณีสิทธิ์การเข้าถึง</li>
+          <li><b>แถบล่างสุด · ความปลอดภัย</b><br>
+            รหัสผ่านเข้ารหัสด้วย <code>scrypt</code> · Session เซ็นกำกับด้วย HMAC ตั้ง <code>httpOnly</code> · ป้องกัน 2 ชั้น</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- สไลด์ 1 -->
+  <div class="patch">
+    <div class="patch-top">
+      <span class="patch-slide">สไลด์ 1</span>
+      <span class="patch-title">หน้าปก</span>
+      <span class="patch-fix">คำผิด</span>
+    </div>
+    <div class="patch-body">
+      <p class="where"><b>ตำแหน่ง</b> บรรทัดล่างสุดใต้คำว่า CMU MARATHON</p>
+      <div class="ba">
+        <div class="ba-row ba-old">
+          <span class="ba-lab">ของเดิม</span>
+          <div class="ba-text">953712 SOFTWARE FRONTED DEVELOPMENT</div>
+        </div>
+        <div class="ba-row ba-new">
+          <span class="ba-lab">แก้เป็น</span>
+          <div class="ba-text">953712 SOFTWARE <b>FRONTEND</b> DEVELOPMENT</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ คนที่ 1 ══════════════════ -->
+<section class="speaker" id="frontend">
+  <div class="speaker-head">
+    <h2 class="speaker-role" style="color:var(--front)">FrontEnd</h2>
+    <span class="speaker-who">เปิดงาน · วิเคราะห์เว็บตัวอย่าง · Sitemap · งานออกแบบ</span>
+    <span class="speaker-time" style="color:var(--front)">0:00 – 3:40</span>
+  </div>
+
+  <div class="cue">
+    <div class="spine"><span class="clock">0:00</span><span class="dur">0:20</span><span class="slideno">สไลด์ 1–2</span></div>
+    <div class="cue-body">
+      <h3>เปิดตัวและแนะนำสมาชิก</h3>
+      <p class="say">สวัสดีครับ/ค่ะ กลุ่มเรานำเสนอ <em>การออกแบบและพัฒนาเว็บไซต์ CMU Marathon 2026</em>
+        สมาชิก 3 คน แบ่งงานเป็น FrontEnd, API และ BackEnd
+        วันนี้จะเล่า 3 เรื่อง คือ <em>วิเคราะห์อะไรมา ออกแบบอย่างไร และทำออกมาได้แค่ไหน</em></p>
+      <div class="block block-warn">
+        <div class="block-head"><span class="tag tag-warn">ระวัง</span></div>
+        <p>อย่าอ่านชื่อ-รหัสทีละคนจากสไลด์ 2 เสียเวลาฟรี ปล่อยให้คนอ่านเอง พูดแค่ว่าแบ่งงานเป็น 3 ส่วน</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="cue">
+    <div class="spine"><span class="clock">0:20</span><span class="dur">0:40</span><span class="slideno">สไลด์ 3</span></div>
+    <div class="cue-body">
+      <h3>Project Overview</h3>
+      <ul>
+        <li>ปัจจุบัน CMU Marathon ประชาสัมพันธ์ผ่าน Facebook เป็นหลัก ข้อมูลเรียงตาม<b>เวลา</b> ไม่ใช่ตาม<b>ความสำคัญ</b> คนเข้ามาทีหลังต้องเลื่อนหาเอง</li>
+        <li>ไม่มีระบบสมัครในตัว ต้องส่งออกไปเว็บอื่น และผู้สมัครกลับมาเช็ก BIB ตัวเองไม่ได้ ต้องทักแชทถาม</li>
+        <li>เป้าหมายคือทำเว็บที่เป็น<b>แหล่งข้อมูลอ้างอิงหลักที่เดียว</b> พร้อมระบบสมัครในตัว</li>
+      </ul>
+      <div class="block block-do">
+        <div class="block-head"><span class="tag tag-do">ทำ</span></div>
+        <p>ชี้วัตถุประสงค์ 5 ข้อบนสไลด์แบบกวาดผ่าน ไม่ต้องอ่านทีละบรรทัด แล้วบอกว่าอีก 3 ส่วนที่เหลือจะเล่าตามลำดับนี้</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="cue">
+    <div class="spine"><span class="clock">1:00</span><span class="dur">0:50</span><span class="slideno">สไลด์ 4 + 6</span></div>
+    <div class="cue-body">
+      <h3>เว็บตัวอย่างที่ 1 — CMU Chiang Mai Marathon 2026</h3>
+      <p><b>ข้อดีที่หยิบมาใช้</b></p>
+      <ul>
+        <li>ใช้โทนม่วงซึ่งเป็นสีมหาวิทยาลัย ทำให้รู้สึกถึงความเป็นเอกลักษณ์และเชื่อมโยงกับสถาบัน</li>
+        <li>ปุ่มสมัครแยกสีชัด ผู้ใช้เลือกได้ทันทีว่าจะ Onsite หรือ Virtual Run</li>
+        <li>วันจัดงานวางไว้เด่น และรองรับหลายภาษา</li>
+      </ul>
+      <p><b>ข้อเสียที่เราแก้</b></p>
+      <ul>
+        <li><b>ความไม่สอดคล้อง</b> — หน้าแรกสวย แต่กดสมัครแล้วถูกพาไปเว็บภายนอกที่เป็นแบบสำเร็จรูป ภาพลักษณ์ดูไม่เป็นของตัวเองและลดความน่าเชื่อถือ</li>
+        <li><b>ประสบการณ์ผู้ใช้</b> — หน้าอีเวนต์เป็น long scrolling ยาวต่อเนื่อง หาข้อมูลยาก</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="cue">
+    <div class="spine"><span class="clock">1:50</span><span class="dur">0:45</span><span class="slideno">สไลด์ 7 + 8</span></div>
+    <div class="cue-body">
+      <h3>เว็บตัวอย่างที่ 2 — Scenic Marathon</h3>
+      <p><b>ข้อดี</b> — Hero Banner บอกชื่องาน วันที่ สถานที่ ตั้งแต่หน้าจอแรก แบ่งเนื้อหาเป็นเซกชันชัด และมีปุ่ม CTA ให้กดไปสมัครได้เร็ว</p>
+      <p><b>ข้อเสีย</b> — ใช้ icon ทั่วไปแทน Custom Graphic บนการ์ดสี่เหลี่ยมพื้นขาว ไม่สะท้อนเอกลักษณ์งาน เนื้อหาอัดแน่นหน้าเดียว และการสมัครถูกโยนออกไปเว็บภายนอกเหมือนกัน</p>
+      <div class="block block-do">
+        <div class="block-head"><span class="tag tag-do">ทำ</span><span style="font-size:13px;color:var(--muted)">ประโยคเชื่อมที่สำคัญที่สุดของช่วงนี้</span></div>
+        <p class="say">ทั้งสองเว็บมีปัญหาเดียวกันคือ <em>กดสมัครแล้วหลุดออกไปเว็บอื่น</em> — เราเลยตัดสินใจว่าเว็บของเราต้องสมัครจบในเว็บเดียว</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="cue">
+    <div class="spine"><span class="clock">2:35</span><span class="dur">0:30</span><span class="slideno">สไลด์ 9</span></div>
+    <div class="cue-body">
+      <h3>Site Map</h3>
+      <ul>
+        <li>แบ่งเป็น 3 ชั้น — <b>Public Site</b> 7 หน้า, <b>Staff Area</b> ที่ต้องล็อกอิน และ <b>API Layer</b> ที่อยู่ข้างล่าง</li>
+        <li>ทุกหน้าสาธารณะเข้าถึงได้จากหน้าแรกภายใน 1 คลิก และเรียงเมนูตามลำดับที่นักวิ่งคิดจริง</li>
+        <li>ชี้ <b>ไอคอนกุญแจ</b> บน Runners List API กับ Statistics API — สองตัวนี้ล็อกไว้ เดี๋ยวคนที่ 3 จะเล่าว่าล็อกยังไง</li>
+        <li>ชี้กล่อง <b>JSON Data Store</b> ล่างสุด บอกว่าข้อมูลผู้สมัครทั้งหมดลงที่นี่ เดี๋ยวคนที่ 3 เล่าต่อ</li>
+      </ul>
+      <div class="block block-warn">
+        <div class="block-head"><span class="tag tag-warn">ระวัง</span></div>
+        <p>สไลด์นี้ข้อมูลแน่นมาก อย่าไล่อ่านทุกกล่อง เลือกชี้ 3 จุดพอ คือ Home, Staff Area และ JSON Data Store</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="cue">
+    <div class="spine"><span class="clock">3:05</span><span class="dur">0:35</span><span class="slideno">สไลด์ 10</span></div>
+    <div class="cue-body">
+      <h3>Our Website</h3>
+      <ul>
+        <li><b>Graphic ที่เข้ากับงาน</b> — ไม่ใช้ไอคอนสำเร็จรูป แต่ทำภาพประกอบเฉพาะของแต่ละประเภท คือ ดอยสุเทพ รถแดง ช้าง และประตูท่าแพ</li>
+        <li><b>เนื้อหาอ่านง่าย</b> — แยกหน้าตามหน้าที่ ไม่ยัดหน้าเดียว ข้อมูลที่นักวิ่งต้องใช้จริงมีครบ ทั้งประเภทการแข่งขัน เส้นทาง จุดบริการน้ำ หน่วยแพทย์ ที่จอดรถ และคำถามที่พบบ่อย</li>
+        <li><b>ระบบสมัครภายใน</b> — จุดที่ต่างจากเว็บตัวอย่างทั้งสองเว็บชัดที่สุด</li>
+      </ul>
+      <p class="say">ส่วนที่อยู่เบื้องหลังหน้าเว็บพวกนี้ ให้ <em>[ชื่อคนที่ 2]</em> เล่าต่อครับ/ค่ะ</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ คนที่ 2 ══════════════════ -->
+<section class="speaker" id="api">
+  <div class="speaker-head">
+    <h2 class="speaker-role" style="color:var(--api)">API</h2>
+    <span class="speaker-who">ระบบลงทะเบียน · Virtual BIB · เทคนิค · API</span>
+    <span class="speaker-time" style="color:var(--api)">3:40 – 6:30</span>
+  </div>
+
+  <div class="cue">
+    <div class="spine"><span class="clock">3:40</span><span class="dur">1:00</span><span class="slideno">สไลด์ 12</span></div>
+    <div class="cue-body">
+      <h3>ระบบลงทะเบียนนักวิ่ง</h3>
+      <ul>
+        <li>แบ่งเป็น <b>5 ขั้น</b> มีแถบความคืบหน้าด้านบนให้รู้ว่าอยู่ขั้นไหน เหลืออีกกี่ขั้น ขั้นสุดท้ายคือชำระค่าสมัครด้วย QR</li>
+        <li>ข้อมูลที่รับแบ่งเป็น <b>3 กลุ่มตามที่โจทย์กำหนด</b> — ข้อมูลการแข่งขัน (ประเภท รูปแบบ) ข้อมูลส่วนบุคคล (ชื่อ วันเกิด สัญชาติ ติดต่อ) และข้อมูลสำหรับวันแข่ง (ขนาดเสื้อ รูป ผู้ติดต่อฉุกเฉิน กรุ๊ปเลือด)</li>
+        <li>ขั้นที่ 1 <b>ค่าสมัครเปลี่ยนทันทีที่เลือก</b> Onsite 700 บาท Virtual 550 บาท</li>
+        <li>ขั้นที่ 4 สรุปข้อมูลและยอดเงิน ต้องติ๊กยอมรับกติกาก่อนปุ่มยืนยันจะกดได้</li>
+        <li>ขั้นที่ 5 ชำระค่าสมัครด้วย QR ยอดเงินดึงมาจากประเภทที่เลือกในขั้นแรก — <b>บอกให้ชัดว่าเป็นการจำลอง ไม่มีการตัดเงินจริง</b> และเราตรวจให้ผ่านก่อนแล้วค่อยบันทึก ไม่ใช่บันทึกก่อนแล้วค่อยให้จ่าย จะได้ไม่มีคนค้างในไฟล์ทั้งที่ยังไม่จ่าย</li>
+      </ul>
+      <div class="block block-do">
+        <div class="block-head"><span class="tag tag-do">ทำ</span><span style="font-size:13px;color:var(--muted)">จุดที่ต้องเน้นให้หนักที่สุดในช่วงนี้</span></div>
+        <p class="say">การตรวจอายุคำนวณจาก <em>อายุ ณ วันแข่งขัน ไม่ใช่อายุวันที่สมัคร</em>
+          ตามกติกางานวิ่งสากล ถ้าคำนวณจากวันนี้ คนที่จะอายุครบพอดีในวันแข่งจะถูกปฏิเสธทั้งที่มีสิทธิ์ลง</p>
+      </div>
+      <div class="block block-warn">
+        <div class="block-head"><span class="tag tag-warn">ระวัง</span></div>
+        <p>สไลด์นี้ไม่มีภาพผลการตรวจอายุ ทั้งกล่องเขียวที่ผ่านและกล่องแดงที่ไม่ผ่าน ต้องเล่าด้วยปากอย่างเดียว
+          ถ้าเติมภาพได้จะได้คะแนนข้อนี้เต็มกว่ามาก ดูข้อ 2 ในหัวข้อถัดไป</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="cue">
+    <div class="spine"><span class="clock">4:40</span><span class="dur">0:45</span><span class="slideno">สไลด์ 13</span></div>
+    <div class="cue-body">
+      <h3>Virtual BIB</h3>
+      <ul>
+        <li>สมัครสำเร็จ → ระบบออกหมายเลข BIB → แสดง Virtual BIB ทันที</li>
+        <li>เลข BIB มี<b>อักษรนำหน้าตามประเภท</b> — A คือ Marathon, H คือ Half, M คือ Mini, F คือ Fun Run ตัวอย่างบนสไลด์คือ <code>M0001</code></li>
+        <li>บนบัตรมีครบตามที่โจทย์กำหนด 5 อย่าง — <b>หมายเลข BIB, รูปภาพ, สัญชาติ, ชื่อ-นามสกุล, รุ่นการแข่งขัน</b></li>
+        <li>เพิ่มข้อมูลที่ใช้จริงวันแข่งอีก 4 อย่าง คือ ป้าย Onsite/Virtual ขนาดเสื้อ เวลาปล่อยตัว และกรุ๊ปเลือดสำหรับกรณีฉุกเฉิน</li>
+      </ul>
+      <div class="block block-warn">
+        <div class="block-head"><span class="tag tag-warn">ระวัง</span></div>
+        <p>บูลเล็ตบนสไลด์ตอนนี้ยังไม่ตรงกับ 5 ข้อของโจทย์ ต้องแก้ก่อนพรีเซนต์ ดูข้อ 1 ในหัวข้อถัดไป</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="cue">
+    <div class="spine"><span class="clock">5:25</span><span class="dur">0:35</span><span class="slideno">สไลด์ 18</span></div>
+    <div class="cue-body">
+      <h3>เทคนิคที่ใช้ในการพัฒนา</h3>
+      <ul>
+        <li><b>Interactive</b> — นับถอยหลังวันแข่ง, เนื้อหาค่อย ๆ ปรากฏตอนเลื่อน, FAQ แบบพับได้</li>
+        <li><b>API ที่สร้างเอง</b> — 3 เส้นทาง รองรับ 6 การดำเนินการ</li>
+        <li><b>External API</b> — Open-Meteo ดึงทั้งพยากรณ์อากาศและค่าฝุ่น ไม่ต้องใช้ API Key จึงส่งโค้ดให้ใครรันต่อก็ได้ทันที</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="cue">
+    <div class="spine"><span class="clock">6:00</span><span class="dur">0:30</span><span class="slideno">สไลด์ 19</span></div>
+    <div class="cue-body">
+      <h3>API</h3>
+      <ul>
+        <li>ไล่ไดอะแกรมจากบนลงล่าง — เว็บเรียก API แล้ว API แตกเป็น 3 กลุ่ม คือ ข้อมูลผู้สมัคร สถิติ Admin และข้อมูลจากภายนอก</li>
+        <li><b>ไม่ให้เบราว์เซอร์ยิงหา Open-Meteo ตรง ๆ</b> แต่ยิงผ่าน API ของเราเอง ได้ 3 อย่าง คือ เลี่ยง CORS, เก็บผลไว้ใช้ซ้ำ 30 นาที และเลือกเฉพาะฟิลด์ที่ใช้จริง</li>
+        <li>ชี้ JSON ทางขวาว่านี่คือของจริงที่ <code>GET /api/registrations</code> ตอบกลับมา</li>
+      </ul>
+      <p class="say">เบื้องหลังการเก็บข้อมูลกับความปลอดภัย <em>[ชื่อคนที่ 3]</em> เล่าต่อครับ/ค่ะ</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ คนที่ 3 ══════════════════ -->
+<section class="speaker" id="backend">
+  <div class="speaker-head">
+    <h2 class="speaker-role" style="color:var(--back)">BackEnd</h2>
+    <span class="speaker-who">เศวตฉัตร · ระบบ Admin · ความปลอดภัย · การเก็บข้อมูล · ผลทดสอบ</span>
+    <span class="speaker-time" style="color:var(--back)">6:30 – 9:20</span>
+  </div>
+
+  <div class="cue">
+    <div class="spine"><span class="clock">6:30</span><span class="dur">1:10</span><span class="slideno">สไลด์ 14</span></div>
+    <div class="cue-body">
+      <h3>ระบบจัดการผู้สมัครสำหรับ Admin</h3>
+      <ul>
+        <li>เข้าสู่ระบบก่อนจึงจะเห็นข้อมูล — <b>เหตุผลคือหน้านี้เก็บข้อมูลส่วนบุคคลของผู้สมัครทุกคน</b> ทั้งวันเกิด เบอร์โทร อีเมล ผู้ติดต่อฉุกเฉิน และกรุ๊ปเลือด</li>
+        <li>ล็อกอินแล้วเห็นการ์ดสรุป 4 ใบ — ผู้สมัครทั้งหมด / Onsite / Virtual / ยอดค่าสมัครรวม</li>
+        <li>แบ่งเป็น 3 แท็บ และมีช่องค้นหาเดียวที่รองรับ<b>ทั้ง 3 แบบตามที่โจทย์กำหนด</b> คือ เลข BIB ชื่อนักวิ่ง และรุ่นการแข่งขัน</li>
+        <li>ปุ่ม <b>แก้ไข</b> ท้ายแถว — เปิดหน้าต่างแก้ไขข้อมูลนักวิ่งได้ 10 ฟิลด์ แก้วันเกิดแล้ว<b>ระบบคำนวณรุ่นอายุใหม่ทันที</b> ถ้าอายุหลุดเกณฑ์ ปุ่มบันทึกจะถูกปิดพร้อมคำอธิบาย</li>
+      </ul>
+      <div class="block block-do">
+        <div class="block-head"><span class="tag tag-do">ทำ</span></div>
+        <p>ประโยคที่ทำให้กรรมการจำได้ — <span class="say"><em>ระบบล็อกอินนี้โจทย์ไม่ได้สั่ง แต่เราเห็นว่าเป็นความรับผิดชอบพื้นฐาน ไม่ใช่ของแถม</em></span></p>
+      </div>
+      <div class="block block-warn">
+        <div class="block-head"><span class="tag tag-warn">ระวัง</span></div>
+        <p>สไลด์นี้ไม่มีภาพหน้าต่างแก้ไขข้อมูลนักวิ่ง ซึ่งเป็นข้อกำหนดแยกข้อหนึ่งของโจทย์
+          ต้องชี้ที่ปุ่ม &ldquo;แก้ไข&rdquo; ในภาพตารางแล้วเล่าเอา หรือเติมภาพเข้าไป ดูข้อ 3 ในหัวข้อถัดไป</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="cue">
+    <div class="spine"><span class="clock">7:40</span><span class="dur">0:50</span><span class="slideno">ยังไม่มีสไลด์</span></div>
+    <div class="cue-body">
+      <h3>ความปลอดภัยและการเก็บข้อมูล</h3>
+      <p><b>เก็บข้อมูลลงไฟล์ JSON ตามที่โจทย์กำหนด — แต่ไฟล์ไม่มีสิ่งที่ฐานข้อมูลมีให้ 2 อย่าง</b></p>
+      <ul>
+        <li><b>ไฟล์พังถ้าเขียนไม่จบ</b> — แก้ด้วยการเขียนไฟล์ชั่วคราวก่อนแล้วค่อย rename ทับ ซึ่งระบบไฟล์รับประกันว่าสำเร็จหรือไม่สำเร็จเท่านั้น ไม่มีครึ่ง ๆ กลาง ๆ</li>
+        <li><b>ข้อมูลหายถ้าสมัครพร้อมกัน</b> — สองคนอ่านไฟล์เดียวกันแล้วต่างเขียนทับ ข้อมูลของคนหนึ่งหายเลย แก้ด้วยการทำให้ อ่าน-แก้ไข-เขียน ต่อกันเป็น<b>คิวเดียว</b> ผลพลอยได้คือหมายเลข BIB ไม่มีทางซ้ำ</li>
+      </ul>
+      <p><b>ระบบยืนยันตัวตน ป้องกัน 2 ชั้น</b></p>
+      <ul>
+        <li>รหัสผ่านไม่ได้เก็บเป็นข้อความธรรมดา ใช้ <code>scrypt</code> พร้อมค่าสุ่มเฉพาะบัญชี</li>
+        <li>Session เป็นคุกกี้ที่เซ็นด้วย HMAC ตั้ง <code>httpOnly</code> ไม่ให้ JavaScript อ่านได้ อายุ 8 ชั่วโมง</li>
+        <li>ชั้นแรกดูแค่ว่า<b>มี</b>คุกกี้ไหม เพื่อพาไปหน้า login ให้ไว ชั้นสองตรวจ<b>ลายเซ็นจริง</b> — เพราะใครก็ตั้งคุกกี้ปลอมแล้วผ่านชั้นแรกได้</li>
+      </ul>
+      <p><b>ผลการทดสอบ</b> — ชุดทดสอบอัตโนมัติ <b>34 กรณี 7 กลุ่ม ผ่านทั้งหมด</b> ตัวอย่างที่ภูมิใจคือทดสอบขอบเขตอายุด้วยวันเกิดที่ต่างกันแค่ 1 วันคร่อมเส้นเกณฑ์ และทดสอบยิง API ที่ล็อกไว้โดยไม่แนบคุกกี้ ต้องได้ 401 และต้องไม่มีข้อมูลรั่ว</p>
+      <div class="block block-warn">
+        <div class="block-head"><span class="tag tag-warn">ระวัง</span></div>
+        <p>ช่วงนี้<b>ยังไม่มีสไลด์รองรับ</b> ทั้งที่มีข้อกำหนดของโจทย์อยู่ในนี้ 1 ข้อคือการเก็บข้อมูลลงไฟล์ JSON
+          ถ้ายังทำสไลด์เพิ่มไม่ทัน ให้ค้างสไลด์ 14 ไว้แล้วพูดต่อ แต่ทางที่ดีควรทำเพิ่ม ดูข้อ 4 ในหัวข้อถัดไป</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="cue">
+    <div class="spine"><span class="clock">8:30</span><span class="dur">0:40</span><span class="slideno">สไลด์ 20</span></div>
+    <div class="cue-body">
+      <h3>สรุปและแนวทางพัฒนาต่อ</h3>
+      <ul>
+        <li>เว็บไซต์รองรับกระบวนการสมัครวิ่งตั้งแต่ต้นจนจบ ตรวจอายุและจัดรุ่นอัตโนมัติ สร้าง Virtual BIB และจัดการข้อมูลผ่านหน้า Admin</li>
+        <li>สิ่งที่ได้เรียนรู้นอกจากการเขียนโค้ด คือกระบวนการ <b>วิเคราะห์ของจริงก่อนออกแบบ → แปลงข้อสังเกตเป็นข้อกำหนดที่ตรวจสอบได้ → ทดสอบเพื่อยืนยัน</b></li>
+        <li>ที่จะทำต่อ — เชื่อมขั้นตอนชำระเงินกับผู้ให้บริการจริงแทนการจำลอง กับบันทึกผลการแข่งขันและจัดอันดับตามรุ่นอายุ</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="cue">
+    <div class="spine"><span class="clock">9:10</span><span class="dur">0:10</span><span class="slideno">สไลด์ 21</span></div>
+    <div class="cue-body">
+      <h3>ขอบคุณ</h3>
+      <p class="say">ขอบคุณครับ/ค่ะ ยินดีรับคำถาม</p>
+      <p style="color:var(--muted);font-size:14px;margin:0">เหลือเวลาสำรอง 40 วินาที ถ้าพูดจบเร็วกว่านี้ ไม่ต้องยืดเวลา ปล่อยให้เป็นช่วงถาม-ตอบ</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ ต้องแก้ก่อนพรีเซนต์ ══════════════════ -->
+<section class="section" id="issues">
+  <h2>ต้องแก้ก่อนพรีเซนต์</h2>
+  <p class="lede">เรียงจากที่กระทบคะแนนมากที่สุดลงไป ข้อ 1–4 คือช่องว่างที่พบจากตาราง audit ด้านบน</p>
+
+  <div class="issues">
+    <article class="issue">
+      <div class="issue-n">01</div>
+      <div>
+        <h4>Virtual BIB บนสไลด์ 13 ระบุไม่ครบตามที่โจทย์กำหนด</h4>
+        <p>โจทย์กำหนด 5 อย่างคือ <b>หมายเลข BIB, รูปภาพ, สัญชาติ, ชื่อนักวิ่ง, รุ่นการแข่งขัน</b> แต่บูลเล็ตบนสไลด์เขียน หมายเลข BIB / ชื่อ-นามสกุล / รุ่นการแข่งขัน / <b>ประเภทการแข่งขัน</b> / <b>ขนาดเสื้อ</b> — คือหายไป 2 ข้อและเกินมา 2 ข้อ</p>
+        <p>ภาพการ์ดบนสไลด์เดียวกันมีสัญชาติและรูปอยู่แล้ว จึงเป็นแค่การพิมพ์บูลเล็ตให้ตรง ใช้เวลาไม่ถึงนาที แต่เป็นจุดที่กรรมการเช็กตรงกับโจทย์ได้ทันที</p>
+      </div>
+    </article>
+
+    <article class="issue">
+      <div class="issue-n">02</div>
+      <div>
+        <h4>ไม่มีสไลด์ที่แสดงผลการตรวจสอบอายุ</h4>
+        <p>โจทย์กำหนดข้อ &ldquo;ตรวจสอบอายุตามรุ่นการแข่งขัน&rdquo; ไว้ชัด แต่สไลด์ 12 มีแค่ภาพฟอร์ม ไม่มีภาพ<b>กล่องเขียวตอนผ่าน</b>และ<b>กล่องแดงตอนไม่ผ่าน</b> ซึ่งเป็นสิ่งที่พิสูจน์ว่าระบบตรวจจริง</p>
+        <p>ถ้าเติมได้ แนะนำวางภาพสองกล่องคู่กัน พร้อมตารางเล็ก ๆ บอกเกณฑ์อายุขั้นต่ำของทั้ง 4 ประเภท</p>
+      </div>
+    </article>
+
+    <article class="issue">
+      <div class="issue-n">03</div>
+      <div>
+        <h4>ไม่มีภาพหน้าต่างแก้ไขข้อมูลนักวิ่ง</h4>
+        <p>&ldquo;เปลี่ยนแปลงข้อมูลนักวิ่ง&rdquo; เป็นข้อกำหนดแยกข้อหนึ่ง แต่สไลด์ 14 เห็นแค่ปุ่ม <b>แก้ไข</b> ท้ายแถวตาราง ไม่มีภาพหน้าต่างที่เปิดออกมา</p>
+        <p>ภาพนี้มีอยู่แล้วในเล่มรายงาน (ภาพที่ 29) หยิบมาใส่ได้เลย</p>
+      </div>
+    </article>
+
+    <article class="issue">
+      <div class="issue-n">04</div>
+      <div>
+        <h4>ไม่มีสไลด์เรื่องการเก็บข้อมูลลงไฟล์ JSON</h4>
+        <p>เป็นข้อกำหนดที่โจทย์ระบุตรง ๆ แต่ทั้งเด็คมีแค่กล่อง JSON Data Store อยู่ในไดอะแกรม Sitemap โดยไม่มีคำอธิบาย</p>
+        <p>แนะนำทำ 1 แผ่นรวมกับเรื่องความปลอดภัยและผลการทดสอบ — เขียน 3 กล่องคือ <b>เขียนแบบ atomic</b> / <b>คิวการเขียนกัน BIB ซ้ำ</b> / <b>ทดสอบ 34 กรณี ผ่าน 34</b> จะปิดช่องว่างได้ 2 ข้อพร้อมกัน</p>
+      </div>
+    </article>
+
+    <article class="issue">
+      <div class="issue-n">05</div>
+      <div>
+        <h4>สไลด์หายไป 5 แผ่น</h4>
+        <p>ในโฟลเดอร์มีเลข 1, 2, 3, 4, 6, 7, 8, 9, 10, 12, 13, 14, 18, 19, 20, 21 — <b>ขาด 5, 11, 15, 16, 17</b> ผมเลยประเมินและเขียนสคริปต์จากเท่าที่เห็นได้ ถ้ามีอยู่จริงส่งมาเพิ่ม เดี๋ยวแทรกคิวและประเมินใหม่ให้</p>
+      </div>
+    </article>
+
+    <article class="issue">
+      <div class="issue-n">06</div>
+      <div>
+        <h4>สไลด์ 1 พิมพ์ผิด</h4>
+        <p>เขียนว่า <code>SOFTWARE FRONTED DEVELOPMENT</code> ที่ถูกคือ <code>FRONTEND</code> — อยู่บนสไลด์แรกที่ทุกคนมองนานที่สุด</p>
+      </div>
+    </article>
+
+    <article class="issue">
+      <div class="issue-n">07</div>
+      <div>
+        <h4>เล่มรายงานยังไม่มี CMU Chiang Mai Marathon</h4>
+        <p>สไลด์ 4 กับ 6 วิเคราะห์ <b>CMU Chiang Mai Marathon 2026</b> แต่บทที่ 1 ในเล่มมีแค่ Scenic Marathon — สไลด์ทำได้ดีกว่าเล่มในจุดนี้</p>
+        <p>ถ้าอยากให้ตรงกัน บอกมาผมเพิ่มเข้าไปในบทที่ 1 ให้ ใช้เวลาไม่นาน</p>
+      </div>
+    </article>
+
+    <article class="issue">
+      <div class="issue-n">08</div>
+      <div>
+        <h4>โค้ด AQI ยังไม่ได้รวมเข้าโปรเจกต์หลัก</h4>
+        <p>ยืนยันแล้วว่ามีจริง แต่อยู่ในเครื่องอีกเครื่อง ในโปรเจกต์นี้ <code>src/app/api/weather/route.js</code> ยังดึงแค่อุณหภูมิ ความชื้น ลม และยังไม่มีไฟล์ air-quality</p>
+        <p><b>ถ้าจะเดโมสด ต้อง merge ก่อน</b> ไม่งั้นการ์ด AQI ที่อยู่บนสไลด์ 18 และ 19 จะไม่ขึ้นบนเว็บที่เปิดให้กรรมการดู
+          และเล่มรายงานหัวข้อ 3.5.2 ก็ยังเขียนถึงแต่สภาพอากาศ ยังไม่ได้เขียนถึงค่าฝุ่น — ส่งโค้ดมาเมื่อไหร่ผมอัปเดตเล่มให้</p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ══════════════════ คำถามที่น่าจะโดน ══════════════════ -->
+<section class="section" id="qa">
+  <h2>คำถามที่น่าจะโดนถาม</h2>
+  <p class="lede">แบ่งไว้แล้วว่าใครตอบ จะได้ไม่มองหน้ากันตอนโดนถาม</p>
+
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr><th style="width:32%">คำถาม</th><th style="width:13%">ใครตอบ</th><th>ประเด็นที่ต้องพูด</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><b>ทำไมใช้ไฟล์ JSON ไม่ใช้ฐานข้อมูล</b></td><td class="who-cell" style="color:var(--back)">BackEnd</td><td>โจทย์กำหนด และเราแก้ข้อจำกัดด้วยการเขียนแบบ atomic กับคิวการเขียน พร้อมยอมรับตรง ๆ ว่ารู้ข้อจำกัดเรื่องปริมาณข้อมูล</td></tr>
+        <tr><td><b>ถ้าคนสมัครพร้อมกัน 100 คน BIB ซ้ำไหม</b></td><td class="who-cell" style="color:var(--back)">BackEnd</td><td>ไม่ซ้ำ เพราะออกเลขอยู่ในคิวเดียวกับการเขียนไฟล์</td></tr>
+        <tr><td><b>ทำไมต้องมีระบบล็อกอิน โจทย์ไม่ได้สั่ง</b></td><td class="who-cell" style="color:var(--back)">BackEnd</td><td>หน้า Admin มีข้อมูลส่วนบุคคล เปิดทิ้งไว้เท่ากับเปิดเผยให้ใครก็ตามที่รู้ URL</td></tr>
+        <tr><td><b>ทดสอบระบบยังไง</b></td><td class="who-cell" style="color:var(--back)">BackEnd</td><td>ชุดทดสอบอัตโนมัติ 34 กรณี 7 กลุ่ม ครอบคลุมกรณีปกติ ขอบเขต ข้อมูลผิด และสิทธิ์ ผ่านทั้งหมด</td></tr>
+        <tr><td><b>อายุคำนวณยังไง</b></td><td class="who-cell" style="color:var(--api)">API</td><td>อายุ ณ วันแข่งขัน ไม่ใช่วันสมัคร ตามกติกาสากล มีเทสต์ขอบเขตต่างกัน 1 วันยืนยัน</td></tr>
+        <tr><td><b>External API ล่มแล้วเว็บพังไหม</b></td><td class="who-cell" style="color:var(--api)">API</td><td>ไม่พัง การ์ดสภาพอากาศซ่อนตัวเองเงียบ ๆ เพราะเป็นข้อมูลเสริม ไม่ควรทำให้หน้าเว็บดูเสียหาย</td></tr>
+        <tr><td><b>ทำ Responsive ยังไง</b></td><td class="who-cell" style="color:var(--front)">FrontEnd</td><td>Mobile-First เขียนจอเล็กก่อนแล้วค่อยเพิ่มเงื่อนไขจอใหญ่ ทดสอบที่ 390 / 768 / 1440 px</td></tr>
+        <tr><td><b>ทำไมเลือกวิเคราะห์สองเว็บนี้</b></td><td class="who-cell" style="color:var(--front)">FrontEnd</td><td>เป็นงานวิ่งในเชียงใหม่ทั้งคู่ กลุ่มเป้าหมายซ้อนทับ และมีชุดข้อมูลเดียวกับที่เราต้องออกแบบ</td></tr>
+        <tr><td><b>หน้าเส้นทางแสดงอะไรบ้าง</b></td><td class="who-cell" style="color:var(--front)">FrontEnd</td><td>มีแผนที่เส้นทางครบทั้ง 4 ระยะ กดแท็บเลือกระยะที่สมัครได้ พร้อมไทม์ไลน์จุดบริการน้ำและหน่วยแพทย์ · ที่ยังไม่มีคือแผนที่แบบโต้ตอบที่ซูมได้ อยู่ในข้อเสนอแนะ</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ══════════════════ เช็กลิสต์ ══════════════════ -->
+<section class="section" id="checklist">
+  <h2>เช็กลิสต์ก่อนขึ้นพูด</h2>
+  <p class="lede">ข้อแรกเจอมาแล้วจริง ๆ ตอนเตรียมงาน อย่าข้าม</p>
+
+  <ul class="checks">
+    <li><span class="box" aria-hidden="true"></span><span><b>เปิด <code>npm run dev</code> ค้างไว้ และห้ามรัน <code>npm run build</code> ระหว่างนั้น</b> — build จะเขียนทับ <code>.next</code> ของ dev server แล้ว API จะตอบ 405 มั่วทั้งที่โค้ดไม่ผิด</span></li>
+    <li><span class="box" aria-hidden="true"></span><span>merge โค้ด AQI จากอีกเครื่องเข้ามาแล้ว ถ้าจะพูดถึงการ์ดค่าฝุ่นบนสไลด์ 18–19</span></li>
+    <li><span class="box" aria-hidden="true"></span><span>รัน <code>npm run seed:admin</code> แล้ว จำรหัส <code>admin</code> / <code>cmu2026</code> ได้</span></li>
+    <li><span class="box" aria-hidden="true"></span><span>มีข้อมูลผู้สมัครในระบบพอให้ตารางไม่ว่าง — รัน <code>npm run test:api</code> หนึ่งรอบจะได้ข้อมูลทดสอบมา 6–7 คนพอดี</span></li>
+    <li><span class="box" aria-hidden="true"></span><span>เบราว์เซอร์<b>ออกจากระบบแล้ว</b> เพื่อโชว์การเด้งไปหน้า login ได้</span></li>
+    <li><span class="box" aria-hidden="true"></span><span>เตรียมแท็บไว้ 3 แท็บ — หน้าแรก, <code>/register</code>, <code>/admin</code></span></li>
+    <li><span class="box" aria-hidden="true"></span><span>ซูมเบราว์เซอร์ 110–125% ให้คนหลังห้องอ่านออก</span></li>
+    <li><span class="box" aria-hidden="true"></span><span>มีเน็ต ไม่งั้นการ์ดสภาพอากาศจะไม่ขึ้น — เตรียมพูดเผื่อว่าออกแบบให้ซ่อนตัวเองเมื่อดึงข้อมูลไม่ได้</span></li>
+    <li><span class="box" aria-hidden="true"></span><span>เปิด PDF รายงานสำรองไว้อีกแท็บ เผื่อเดโมสดมีปัญหาจะได้ใช้ภาพหน้าจอแทน</span></li>
+  </ul>
+</section>
+
+<footer>
+  ประเมินจากสไลด์ 16 แผ่นในโฟลเดอร์ Black and Purple Gradient Modern Universe Presentation
+  · เวลารวม 10:00 นาที · เวลาสำรอง 40 วินาที
+</footer>
+
+</div>

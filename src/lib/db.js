@@ -55,6 +55,11 @@ export async function updateDB(mutator) {
       db = { ...EMPTY };
     }
     result = await mutator(db);
+
+    // mutator ที่ปฏิเสธคำขอจะคืนวัตถุที่มี error กลับมา กรณีนั้นห้ามเขียนไฟล์
+    // ไม่งั้นคำขอที่ API ตอบว่าไม่สำเร็จ อาจทิ้งร่องรอยการแก้ไขไว้ในไฟล์จริง
+    if (result && typeof result === "object" && "error" in result) return;
+
     const tmp = `${DB_FILE}.${Date.now()}.tmp`;
     await fs.writeFile(tmp, JSON.stringify(db, null, 2), "utf8");
     await fs.rename(tmp, DB_FILE);

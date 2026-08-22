@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import VirtualBib from "./VirtualBib";
@@ -16,7 +17,11 @@ import { validateRegistration } from "@/lib/validation";
 
 const NATIONALITIES = ["ไทย", "ลาว", "เมียนมา", "กัมพูชา", "จีน", "ญี่ปุ่น", "เกาหลีใต้", "สหรัฐอเมริกา", "สหราชอาณาจักร", "อื่นๆ"];
 const BLOOD = ["A", "B", "AB", "O", "ไม่ทราบ"];
-const STEPS = ["เลือกการแข่งขัน", "ข้อมูลนักวิ่ง", "เสื้อและรูปภาพ", "ตรวจสอบ"];
+const STEPS = ["เลือกการแข่งขัน", "ข้อมูลนักวิ่ง", "เสื้อและรูปภาพ", "ตรวจสอบ", "ชำระเงิน"];
+
+/** หน่วงเวลาให้เห็นสถานะ "กำลังตรวจสอบ" ก่อนแจ้งผล
+    ถ้าเปลี่ยนสถานะทันทีผู้ใช้จะไม่ทันเห็นว่าระบบทำอะไร */
+const VERIFY_MS = 1600;
 
 const EMPTY = {
   category: "",
@@ -47,6 +52,8 @@ export default function RegistrationForm() {
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState(null);
   const [serverError, setServerError] = useState("");
+  // สถานะการชำระเงินจำลอง — "idle" ยังไม่กด, "verifying" กำลังตรวจ, "paid" ตรวจผ่านแล้ว
+  const [payState, setPayState] = useState("idle");
 
   const category = getCategory(form.category);
   const age = ageOnRaceDay(form.birthDate);
@@ -81,6 +88,7 @@ export default function RegistrationForm() {
     ["firstName", "lastName", "gender", "birthDate", "nationality", "email", "phone", "emergencyName", "emergencyPhone"],
     ["shirtSize"],
     ["acceptTerms"],
+    [], // ขั้นชำระเงินไม่มีฟิลด์ให้กรอก จึงไม่มีอะไรต้องตรวจก่อนไปต่อ
   ];
 
   const next = () => {
@@ -98,14 +106,35 @@ export default function RegistrationForm() {
 
   const back = () => {
     setErrors({});
+    setPayState("idle"); // ย้อนกลับไปแก้ข้อมูลแล้ว ต้องยืนยันการชำระเงินใหม่
     setStep((s) => Math.max(s - 1, 0));
+  };
+
+  /**
+   * จำลองการตรวจสอบการชำระเงิน
+   *
+   * เป็นการจำลองล้วน ๆ ผ่านทุกกรณีเสมอ ไม่มีการติดต่อธนาคารและไม่มีการตัดเงินจริง
+   * โครงงานนี้ไม่มีระบบชำระเงินจริงตามที่ระบุไว้ในขอบเขต ขั้นตอนนี้จึงมีไว้เพื่อ
+   * แสดงว่าเส้นทางของผู้ใช้ครบวงจรตั้งแต่เลือกประเภทจนถึงได้ Virtual BIB
+   *
+   * เมื่อตรวจ "ผ่าน" แล้วจึงค่อยส่งข้อมูลไปบันทึกจริงที่ API
+   * เรียงลำดับแบบนี้เพื่อไม่ให้มีผู้สมัครค้างอยู่ในไฟล์ทั้งที่ยังไม่ได้จ่าย
+   */
+  const confirmPayment = () => {
+    setPayState("verifying");
+    setTimeout(async () => {
+      setPayState("paid");
+      const ok = await submit();
+      // บันทึกไม่ผ่าน เช่น อีเมลซ้ำ ต้องปลดปุ่มให้กดแก้แล้วลองใหม่ได้
+      if (!ok) setPayState("idle");
+    }, VERIFY_MS);
   };
 
   const submit = async () => {
     const { valid, errors: all } = validateRegistration(form);
     if (!valid) {
       setErrors(all);
-      return;
+      return false;
     }
     setSubmitting(true);
     setServerError("");
@@ -119,12 +148,14 @@ export default function RegistrationForm() {
       if (!res.ok) {
         setErrors(data.errors || {});
         setServerError(data.message || "สมัครไม่สำเร็จ");
-        return;
+        return false;
       }
       setResult({ ...data, startTime: category.startTime });
       window.scrollTo({ top: 0, behavior: "smooth" });
+      return true;
     } catch {
       setServerError("เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ กรุณาลองใหม่");
+      return false;
     } finally {
       setSubmitting(false);
     }
@@ -145,13 +176,8 @@ export default function RegistrationForm() {
           <VirtualBib runner={result} />
         </div>
 
-        <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <button
-            onClick={() => window.print()}
-            className="rounded-full border border-cmu-200 px-6 py-2.5 text-sm font-semibold text-cmu-700 hover:bg-cmu-50"
-          >
-            พิมพ์ / บันทึก BIB
-          </button>
+        {/* ปุ่มบันทึกเป็น PDF อยู่ใน VirtualBib แล้ว ไม่ต้องมีซ้ำตรงนี้ */}
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Link
             href={`/bib?q=${result.bib}`}
             className="rounded-full bg-cmu-600 px-6 py-2.5 text-sm font-bold text-white hover:bg-cmu-700"
@@ -436,6 +462,70 @@ export default function RegistrationForm() {
           </div>
         )}
 
+        {/* ===== STEP 5 — ชำระเงิน (จำลอง) ===== */}
+        {step === 4 && (
+          <div className="space-y-5">
+            <h2 className="text-lg font-bold text-cmu-900">ชำระค่าสมัคร</h2>
+
+            {/* บอกให้ชัดตั้งแต่แรกว่าเป็นการจำลอง เพื่อไม่ให้มีใครสแกนจ่ายจริง */}
+            <p className="rounded-xl border border-gold-400 bg-gold-400/10 px-4 py-3 text-sm text-cmu-900">
+              <b>โหมดสาธิต</b> — ขั้นตอนนี้เป็นการจำลองเพื่อแสดงเส้นทางการใช้งาน
+              ระบบไม่มีการตัดเงินจริงและไม่ได้เชื่อมต่อกับธนาคาร ไม่ต้องสแกนจ่ายจริง
+            </p>
+
+            <div className="grid gap-6 sm:grid-cols-[240px_minmax(0,1fr)] sm:items-start">
+              <figure className="mx-auto w-full max-w-[240px]">
+                <Image
+                  src="/payment/promptpay-qr.jpg"
+                  alt="ตัวอย่าง QR พร้อมเพย์สำหรับชำระค่าสมัคร (ภาพจำลอง)"
+                  width={996}
+                  height={1646}
+                  className="w-full rounded-xl border border-cmu-100"
+                />
+                <figcaption className="mt-2 text-center text-xs text-cmu-900/50">
+                  ภาพจำลอง ไม่ใช่ QR สำหรับชำระเงินจริง
+                </figcaption>
+              </figure>
+
+              <div className="space-y-4">
+                <div className="flex items-center justify-between rounded-xl border-2 border-cmu-600 bg-white p-5">
+                  <span className="font-semibold text-cmu-900">ยอดที่ต้องชำระ</span>
+                  <span className="text-2xl font-extrabold text-cmu-600">
+                    {category ? category.price[form.raceType].toLocaleString() : 0} บาท
+                  </span>
+                </div>
+
+                <ol className="list-decimal space-y-1.5 pl-5 text-sm text-cmu-900/75">
+                  <li>เปิดแอปธนาคารแล้วสแกน QR ด้านซ้าย</li>
+                  <li>ตรวจสอบว่ายอดเงินตรงกับค่าสมัครของประเภทที่เลือก</li>
+                  <li>เมื่อโอนเสร็จแล้วกดปุ่มด้านล่างเพื่อให้ระบบตรวจสอบ</li>
+                </ol>
+
+                {payState === "verifying" && (
+                  <p
+                    aria-live="polite"
+                    className="rounded-lg bg-cmu-50 px-4 py-3 text-sm font-semibold text-cmu-700"
+                  >
+                    กำลังตรวจสอบการชำระเงิน...
+                  </p>
+                )}
+                {payState === "paid" && (
+                  <p
+                    aria-live="polite"
+                    className="rounded-lg bg-green-50 px-4 py-3 text-sm font-semibold text-green-800"
+                  >
+                    ตรวจสอบการชำระเงินสำเร็จ กำลังออกหมายเลข BIB ให้คุณ
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {serverError && (
+              <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{serverError}</p>
+            )}
+          </div>
+        )}
+
         {/* ปุ่มควบคุม */}
         <div className="mt-8 flex items-center justify-between border-t border-cmu-50 pt-5">
           <button
@@ -457,11 +547,15 @@ export default function RegistrationForm() {
           ) : (
             <button
               type="button"
-              onClick={submit}
-              disabled={submitting}
+              onClick={confirmPayment}
+              disabled={payState !== "idle" || submitting}
               className="rounded-full bg-gold-400 px-7 py-2.5 text-sm font-bold text-cmu-900 transition hover:bg-gold-500 disabled:opacity-50"
             >
-              {submitting ? "กำลังบันทึก..." : "ยืนยันการสมัคร"}
+              {payState === "verifying"
+                ? "กำลังตรวจสอบ..."
+                : submitting
+                  ? "กำลังบันทึก..."
+                  : "ชำระเงินแล้ว ยืนยันการสมัคร"}
             </button>
           )}
         </div>

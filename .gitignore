@@ -42,3 +42,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# ไฟล์สำรองข้อมูลผู้สมัครที่ชุดทดสอบสร้างก่อนล้างข้อมูล
+data/registrations.backup-*.json
+
+# ไฟล์ชั่วคราวที่ report-build.mjs สร้างระหว่างวัดความสูงและตรวจการล้นหน้า
+docs/_measure.html
+docs/_verify.html

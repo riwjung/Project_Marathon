@@ -34,10 +34,13 @@ const SAFETY = 6; // กันคลาดเคลื่อนจากกา�
 
 // ---- ข้อมูลปก -------------------------------------------------------------
 const AUTHORS = [
-  ["นาย เศวตฉัตร สุธรรม", "692132051"],
-  ["นางสาว พัชรพร ไตรินทร์", "692132046"],
-  ["นาย รัตติพงศ์ วงศ์ปัทมกุล", "692132047"],
+  ["นางสาว", "พัชรพร  ไตรินทร์", "692132046"],
+  ["นาย", "รัตติพงศ์  วงศ์ปัทมกุล", "692132047"],
+  ["นาย", "เศวตฉัตร  สุธรรม", "692132051"],
 ];
+
+// เลขหน้าส่วนหน้า (คำนำ สารบัญ สารบัญรูปภาพ) ใช้พยัญชนะไทยตามแบบรายงานวิชาการ
+const THAI_ORD = ["ก", "ข", "ค", "ง", "จ", "ฉ", "ช", "ซ", "ฌ", "ญ"];
 
 // ==========================================================================
 // 1. ซอยเนื้อหาเป็นบล็อกระดับบนสุด
@@ -162,6 +165,11 @@ pre.code{font-family:ui-monospace,Consolas,monospace;font-size:11px;line-height:
 .fig img,.figrow img{max-width:100%;height:auto;border:1px solid var(--cmu-100);
   border-radius:9px;display:inline-block}
 .fig .cap,.figrow .cap{font-size:11px;color:#6b6376;margin-top:6px;line-height:1.5}
+.fig.w30 img{max-width:30%}
+.fig.w40 img{max-width:40%}
+.fig.w55 img{max-width:55%}
+.fig.w70 img{max-width:70%}
+.fig.w85 img{max-width:85%}
 .center{text-align:center}
 
 /* ---- ปก ---- */
@@ -176,11 +184,16 @@ pre.code{font-family:ui-monospace,Consolas,monospace;font-size:11px;line-height:
   color:var(--gold-700);margin-bottom:6px}
 .cover table{border-collapse:collapse;margin:0 auto}
 .cover table td{padding:2px 10px;font-size:14.5px;color:var(--ink)}
+.cover table td.ti{text-align:right;padding-right:4px}
+.cover table td.nm{text-align:left;font-weight:600}
+.cover table td.lb{font-size:13px;color:#5b5266;padding-left:16px}
 .cover table td.id{font-family:ui-monospace,Consolas,monospace;color:var(--cmu-700)}
 .cover .who{font-size:15px}
-.cover .foot{margin-top:12mm;font-size:12.5px;color:#5b5266;line-height:1.85}
+.cover .foot{margin-top:11mm;font-size:12.5px;color:#5b5266;line-height:1.85}
+.cover .foot2{margin-top:7mm;font-size:12.5px;font-weight:600;color:var(--cmu-700);line-height:1.8}
 
 /* ---- สารบัญ ---- */
+.pgcol{text-align:right;font-size:12px;color:#6b6376;margin:0 0 2px}
 table.toc{width:100%;border-collapse:collapse;font-size:12.5px}
 table.toc td{padding:3px 0;vertical-align:bottom;border:0}
 table.toc td.dots{border-bottom:1px dotted #b6afc0}
@@ -350,6 +363,7 @@ function repair(pages, overflow) {
 
 // ==========================================================================
 // 6. ประกอบเอกสาร
+// 6. ประกอบเอกสาร
 // ==========================================================================
 const raw = addImgHeights(readFileSync(join(DIR, "report-content.htm"), "utf8"));
 const stripTags = (s) => s.replace(/<br\s*\/?>/gi, " ").replace(/<[^>]+>/g, "").trim();
@@ -358,6 +372,13 @@ const stripTags = (s) => s.replace(/<br\s*\/?>/gi, " ").replace(/<[^>]+>/g, "").
 const chapterHtml = (h1) =>
   `<p class="kicker">CMU Marathon 2026 · รายงานโครงงาน</p>${h1}<div class="rule"></div>`;
 
+/** ชื่อภาพในสารบัญรูปภาพ — เอาเฉพาะบรรทัดแรกของคำบรรยายใต้ภาพ */
+function figCaption(html) {
+  const m = /<div class="cap">([\s\S]*?)<\/div>/.exec(html);
+  if (!m) return null;
+  return stripTags(m[1].split(/<br\s*\/?>/i)[0]);
+}
+
 const contentBlocks = splitBlocks(raw).map((b) =>
   b.tag === "h1"
     ? { tag: "h1", title: stripTags(b.html), html: chapterHtml(b.html) }
@@ -365,58 +386,94 @@ const contentBlocks = splitBlocks(raw).map((b) =>
 );
 console.log(`เนื้อหา ${contentBlocks.length} บล็อก`);
 
+const dots = (text, page) =>
+  `<td class="ttl">${text}</td><td class="dots"></td><td class="pg">${page}</td>`;
+
 function tocBlocks(entries) {
   const head = { tag: "h1", title: "สารบัญ", html: chapterHtml("<h1>สารบัญ</h1>") };
   if (!entries) return [head];
   const rows = entries
-    .map(
-      (e) =>
-        `<tr class="lv${e.lv}"><td class="ttl">${e.text}</td>` +
-        `<td class="dots"></td><td class="pg">${e.page}</td></tr>`
-    )
+    .map((e) => `<tr class="lv${e.lv}">${dots(e.text, e.page)}</tr>`)
     .join("");
-  return [head, { tag: "table", html: `<table class="toc">${rows}</table>` }];
+  return [
+    head,
+    { tag: "p", html: '<p class="pgcol">หน้า</p>' },
+    { tag: "table", html: `<table class="toc">${rows}</table>` },
+  ];
 }
 
-/** วางสารบัญไว้หลังคำนำ ก่อนบทแรก */
-function assemble(entries) {
+function tofBlocks(figs) {
+  const head = {
+    tag: "h1",
+    title: "สารบัญรูปภาพ",
+    html: chapterHtml("<h1>สารบัญรูปภาพ</h1>"),
+  };
+  if (!figs) return [head];
+  const rows = figs.map((f) => `<tr class="lv2">${dots(f.text, f.page)}</tr>`).join("");
+  return [
+    head,
+    { tag: "p", html: '<p class="pgcol">หน้า</p>' },
+    { tag: "table", html: `<table class="toc">${rows}</table>` },
+  ];
+}
+
+/** วางสารบัญและสารบัญรูปภาพไว้หลังคำนำ ก่อนบทนำ */
+function assemble(entries, figs) {
   const pre = [], rest = [];
   let seen = false;
   for (const b of contentBlocks) {
     if (!seen && b.tag === "h1" && b.title !== "คำนำ") seen = true;
     (seen ? rest : pre).push(b);
   }
-  return [...pre, ...tocBlocks(entries), ...rest];
+  return [...pre, ...tocBlocks(entries), ...tofBlocks(figs), ...rest];
 }
 
-// ---- เขียนไฟล์เล่ม ----
+// ---- ปก ----
 const cover = `<section class="page cover-page"><div class="cover">
   <img class="logo" src="images/logo1.jpg" alt="ตราสัญลักษณ์มหาวิทยาลัยเชียงใหม่" width="129" height="129">
-  <p class="ttl">การพัฒนาเว็บแอปพลิเคชัน<br>เรื่องระบบรับสมัครลงทะเบียน CMU Marathon 2026</p>
-  <p class="sub">รายวิชา 953712 Software Frontend Development</p>
+  <p class="ttl">การออกแบบและพัฒนาเว็บไซต์<br>CMU Marathon 2026</p>
   <div class="rule"></div>
   <div class="grp">
-    <div class="lead">โดย</div>
-    <table>${AUTHORS.map(([n, id]) => `<tr><td>${n}</td><td class="id">${id}</td></tr>`).join("")}</table>
+    <div class="lead">จัดทำโดย</div>
+    <table>${AUTHORS.map(
+      ([t, n, id]) =>
+        `<tr><td class="ti">${t}</td><td class="nm">${n}</td>` +
+        `<td class="lb">รหัสนักศึกษา</td><td class="id">${id}</td></tr>`
+    ).join("")}</table>
   </div>
   <div class="grp">
     <div class="lead">เสนอ</div>
     <div class="who">อาจารย์ ดร.ศิรประภา วัฒนากุล</div>
   </div>
   <div class="foot">
-    รายงานนี้เป็นส่วนหนึ่งของการศึกษาตามหลักสูตรวิทยาศาสตรมหาบัณฑิต<br>
-    สาขาวิชาวิศวกรรมซอฟต์แวร์<br>
-    ภาคเรียนที่ 1 ปีการศึกษา 2569<br>
-    มหาวิทยาลัยเชียงใหม่
+    รายงานฉบับนี้เป็นส่วนหนึ่งของวิชา 953712<br>
+    SOFTWARE FRONTEND DEVELOPMENT<br>
+    ภาคเรียนที่ 1 ปีการศึกษา 2569
+  </div>
+  <div class="foot2">
+    ภาควิชาวิศวกรรมซอฟต์แวร์<br>
+    วิทยาลัยศิลปะ สื่อ และเทคโนโลยี มหาวิทยาลัยเชียงใหม่
   </div>
 </div></section>`;
 
+/** หน้าแรกของเนื้อหาจริง คือหน้าที่มีหัวบท "บทนำ" */
+function bodyStart(pages) {
+  const i = pages.findIndex((p) => p.some((b) => b.tag === "h1" && b.title === "บทนำ"));
+  return i < 0 ? 0 : i;
+}
+
+/** เลขหน้า — ส่วนหน้าเป็น ก ข ค ส่วนเนื้อหาเป็น 1 2 3 */
+function pageLabel(i, start) {
+  return i < start ? THAI_ORD[i] || String(i + 1) : String(i - start + 1);
+}
+
 function writeBook(pages) {
+  const start = bodyStart(pages);
   const body = pages
     .map(
       (page, i) =>
         `<section class="page">\n${page.map((b) => b.html).join("\n")}\n` +
-        `<div class="pgnum">${i + 1}</div>\n</section>`
+        `<div class="pgnum">${pageLabel(i, start)}</div>\n</section>`
     )
     .join("\n\n");
 
@@ -482,13 +539,12 @@ document.getElementById('f').addEventListener('load',function(){
 }
 
 // ---- วนจนเลขหน้าในสารบัญตรงกับหน้าจริง และไม่มีหน้าไหนล้น ----
-let entries = null, pages = null;
+let entries = null, figs = null, pages = null;
 
 for (let round = 1; round <= 6; round++) {
-  const all = assemble(entries);
+  const all = assemble(entries, figs);
   pages = pack(all, measure(all), CONTENT_H);
 
-  // ซ่อมหน้าที่ล้นจริง โดยวัดจากเล่มที่เรนเดอร์ออกมา
   for (let fix = 1; fix <= 6; fix++) {
     writeBook(pages);
     const over = verifyOverflow();
@@ -501,21 +557,30 @@ for (let round = 1; round <= 6; round++) {
     pages = repair(pages, over);
   }
 
-  const next = [];
+  const start = bodyStart(pages);
+  const nextToc = [], nextFig = [];
   pages.forEach((page, pi) => {
+    const label = pageLabel(pi, start);
     for (const b of page) {
-      if (b.tag === "h1" && b.title !== "สารบัญ") next.push({ lv: 1, text: b.title, page: pi + 1 });
-      else if (b.tag === "h2") next.push({ lv: 2, text: stripTags(b.html), page: pi + 1 });
+      if (b.tag === "h1") nextToc.push({ lv: 1, text: b.title, page: label });
+      else if (b.tag === "h2") nextToc.push({ lv: 2, text: stripTags(b.html), page: label });
+      if (b.tag === "div" || b.tag === "figure") {
+        const cap = figCaption(b.html);
+        if (cap && cap.startsWith("ภาพที่")) nextFig.push({ text: cap, page: label });
+      }
     }
   });
 
-  const same =
-    entries &&
-    entries.length === next.length &&
-    entries.every((e, i) => e.page === next[i].page && e.text === next[i].text);
-  console.log(`รอบที่ ${round}: ${pages.length} หน้าเนื้อหา${same ? " — เลขหน้านิ่งแล้ว" : ""}`);
-  entries = next;
-  if (same) break;
+  const same = (a, b) =>
+    a && a.length === b.length && a.every((x, i) => x.page === b[i].page && x.text === b[i].text);
+  const stable = same(entries, nextToc) && same(figs, nextFig);
+  console.log(
+    `รอบที่ ${round}: ${pages.length} หน้า (ส่วนหน้า ${start} หน้า)` +
+      (stable ? " — เลขหน้านิ่งแล้ว" : "")
+  );
+  entries = nextToc;
+  figs = nextFig;
+  if (stable) break;
 }
 
 writeBook(pages);

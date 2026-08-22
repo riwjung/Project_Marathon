@@ -51,22 +51,29 @@ export async function PUT(request, { params }) {
     );
     if (!runner) return { error: "ไม่พบหมายเลข BIB นี้", status: 404 };
 
+    // ทดลองแก้บนสำเนาก่อน แล้วค่อยเขียนกลับเมื่อผ่านการตรวจแล้วเท่านั้น
+    // ถ้าแก้ลงบน runner ตรง ๆ แล้วค่อยตรวจ ข้อมูลที่ผิดกติกาจะถูกเขียนลงไฟล์ไปแล้ว
+    // ทั้งที่ API ตอบกลับว่า 422 ปฏิเสธ ทำให้ระเบียนเพี้ยน เช่น category เป็น FULL
+    // แต่ categoryName ยังค้างเป็น Fun Run จากค่าเดิม
+    const draft = { ...runner };
     for (const key of EDITABLE) {
-      if (key in patch) runner[key] = patch[key];
+      if (key in patch) draft[key] = patch[key];
     }
 
     // ถ้าเปลี่ยนประเภทหรือวันเกิด ต้องคำนวณรุ่นการแข่งขันใหม่ + ตรวจอายุซ้ำ
-    const cat = getCategory(runner.category);
-    const group = resolveAgeGroup(runner.category, runner.birthDate);
+    const cat = getCategory(draft.category);
+    const group = resolveAgeGroup(draft.category, draft.birthDate);
     if (!cat || !group) {
       return { error: "อายุไม่ตรงกับรุ่นการแข่งขันที่เลือก", status: 422 };
     }
-    runner.age = group.age;
-    runner.ageGroup = group.code;
-    runner.ageGroupLabel = group.label;
-    runner.categoryName = `${cat.name} (${cat.distance})`;
-    runner.fee = cat.price[runner.raceType];
-    runner.updatedAt = new Date().toISOString();
+    draft.age = group.age;
+    draft.ageGroup = group.code;
+    draft.ageGroupLabel = group.label;
+    draft.categoryName = `${cat.name} (${cat.distance})`;
+    draft.fee = cat.price[draft.raceType];
+    draft.updatedAt = new Date().toISOString();
+
+    Object.assign(runner, draft);
     return runner;
   });
 

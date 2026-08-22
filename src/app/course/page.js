@@ -1,4 +1,5 @@
 import { CATEGORIES } from "@/lib/categories";
+import CourseMapSlider from "@/components/CourseMapSlider";
 import Reveal from "@/components/Reveal";
 
 export const metadata = { title: "เส้นทางวิ่ง | CMU Marathon 2026" };
@@ -25,10 +26,15 @@ export default function CoursePage() {
         </p>
       </Reveal>
 
-      {/* TODO: ทีมงานแทนที่ด้วยแผนที่จริง (Leaflet / Google Maps embed) */}
-      <div className="mt-8 grid h-64 place-items-center rounded-2xl border-2 border-dashed border-cmu-200 bg-cmu-50 text-cmu-900/40">
-        พื้นที่สำหรับแผนที่เส้นทาง (Leaflet / Google Maps)
-      </div>
+      <Reveal delay={80}>
+        <div className="mt-8">
+          <CourseMapSlider />
+          <p className="mt-3 text-xs text-cmu-900/45">
+            แผนที่เส้นทางอ้างอิงจากงาน CMU Chiang Mai Marathon
+            เส้นทางจริงอาจมีการเปลี่ยนแปลง โปรดตรวจสอบอีกครั้งก่อนวันแข่งขัน
+          </p>
+        </div>
+      </Reveal>
 
       <div className="mt-10 grid gap-4 sm:grid-cols-4">
         {CATEGORIES.map((c, i) => (

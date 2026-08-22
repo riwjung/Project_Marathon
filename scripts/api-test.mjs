@@ -1,6 +1,9 @@
 // ชุดทดสอบ API แบบอัตโนมัติ — ใช้ประกอบบทที่ 5 (การทดสอบระบบ) ของเล่มรายงาน
 // วิธีใช้: เปิด `npm run dev` ไว้อีกหน้าต่าง แล้วรัน `node scripts/api-test.mjs`
 
+import fs from "node:fs/promises";
+import path from "node:path";
+
 const BASE = process.env.BASE_URL || "http://localhost:3000";
 const ADMIN_USER = process.env.ADMIN_USER || "admin";
 const ADMIN_PASS = process.env.ADMIN_PASS || "cmu2026";
@@ -71,8 +74,34 @@ const BASE_RUNNER = {
   acceptTerms: true,
 };
 
+/**
+ * ล้างข้อมูลผู้สมัครก่อนเริ่มทดสอบ
+ *
+ * ชุดทดสอบใช้อีเมลตายตัว เช่น somchai@example.com เพื่อให้ผลลัพธ์อ่านง่าย
+ * ถ้าไม่ล้างก่อน รอบที่สองเป็นต้นไป TC-01 จะได้ HTTP 409 (อีเมลซ้ำ) แทน 201
+ * แล้วเทสต์ที่ต้องใช้หมายเลข BIB จากขั้นนั้นจะพังต่อกันเป็นทอด ๆ
+ * ไฟล์เดิมถูกสำรองไว้ก่อนเสมอ จึงกู้คืนได้ถ้าเผลอรันทับข้อมูลที่ต้องการเก็บ
+ */
+async function resetDB() {
+  const file = path.join(process.cwd(), "data", "registrations.json");
+  try {
+    const raw = await fs.readFile(file, "utf8");
+    const n = (JSON.parse(raw).runners || []).length;
+    if (n > 0) {
+      const backup = file.replace(/\.json$/, `.backup-${Date.now()}.json`);
+      await fs.writeFile(backup, raw, "utf8");
+      console.log(`ล้างข้อมูลเดิม ${n} ระเบียน — สำรองไว้ที่ ${path.basename(backup)}\n`);
+    }
+  } catch {
+    // ยังไม่มีไฟล์ ถือว่าว่างอยู่แล้ว
+  }
+  await fs.mkdir(path.dirname(file), { recursive: true });
+  await fs.writeFile(file, JSON.stringify({ runners: [], counters: {} }, null, 2), "utf8");
+}
+
 async function main() {
   console.log(`=== ชุดทดสอบ API — CMU Marathon 2026 (${BASE}) ===\n`);
+  await resetDB();
 
   // เข้าสู่ระบบก่อน เพราะ endpoint ฝั่งเจ้าหน้าที่ถูกล็อกไว้แล้ว
   const first = await login();
@@ -236,12 +265,24 @@ async function main() {
     return { ok: d.fee === 500 && d.categoryName.includes("Fun Run"), actual: `ประเภท=${d.categoryName}, รุ่น=${d.ageGroupLabel}, ค่าสมัคร=${d.fee}` };
   });
 
-  await tc("TC-20", "admin แก้วันเกิดจนอายุไม่ถึงเกณฑ์", "HTTP 422 — ระบบปฏิเสธ ไม่บันทึกข้อมูลที่ผิดกติกา", async () => {
+  await tc("TC-20", "admin แก้วันเกิดจนอายุไม่ถึงเกณฑ์", "HTTP 422 — ระบบปฏิเสธ และข้อมูลเดิมในไฟล์ต้องไม่ถูกแก้", async () => {
+    // อ่านค่าก่อนแก้ไว้เทียบ เพราะการตอบ 422 อย่างเดียวไม่ได้พิสูจน์ว่าไม่ได้เขียนไฟล์
+    // เคยพลาดตรงนี้มาแล้ว คำขอที่ถูกปฏิเสธเขียนทับ category ลงไฟล์จริง
+    // จนระเบียนเพี้ยน category=FULL แต่ categoryName ยังเป็น Fun Run
+    const before = await (await fetch(`${BASE}/api/registrations/${firstBib}`)).json();
     const res = await authFetch(`${BASE}/api/registrations/${firstBib}`, {
       method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ category: "FULL", birthDate: "2015-01-01" }),
     });
     const d = await res.json();
-    return { ok: res.status === 422, actual: `HTTP ${res.status}, message="${d.message}"` };
+    const after = await (await fetch(`${BASE}/api/registrations/${firstBib}`)).json();
+    const untouched =
+      before.category === after.category &&
+      before.categoryName === after.categoryName &&
+      before.birthDate === after.birthDate;
+    return {
+      ok: res.status === 422 && untouched,
+      actual: `HTTP ${res.status}, message="${d.message}", ข้อมูลเดิมไม่ถูกแก้=${untouched} (category=${after.category}, categoryName=${after.categoryName})`,
+    };
   });
 
   // ---------- กลุ่มที่ 6: API สรุปผล และ external API (โจทย์ข้อ 5) ----------
