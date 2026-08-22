@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import Countdown from "@/components/Countdown";
 import WeatherCard from "@/components/WeatherCard";
+import AirQualityCard from "@/components/AirQualityCard";
 import Reveal from "@/components/Reveal";
 import RewardCarousel from "@/components/RewardCarousel";
 import InfoModalCard from "@/components/InfoModalCard";
@@ -354,19 +355,24 @@ export default function Home() {
           <h2 className="text-2xl font-extrabold break-words text-cmu-900 sm:text-3xl">
             ข้อมูลสำคัญสำหรับนักวิ่ง
           </h2>
-          {/* bento — แถวบน: การ์ดสไลด์ของรางวัล (กว้าง 2 ช่อง) + สภาพอากาศ
-              แถวล่าง: 3 การ์ดข้อมูลย่อ ที่กดดูรายละเอียดเพิ่มเติมได้ */}
-          <div className="mt-8 grid gap-5 lg:grid-cols-3 ">
-            <div className="lg:col-span-2">
+          {/* bento — บนจอใหญ่ การ์ดรางวัลอยู่ฝั่งซ้ายและการ์ดสภาพอากาศ
+              สองใบซ้อนกันฝั่งขวา ส่วนมือถือเรียงต่อกันเป็นคอลัมน์เดียว */}
+          <div className="mt-8 grid items-stretch gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(320px,1fr)]">
+            <div className="h-full min-w-0">
               <RewardCarousel />
             </div>
-            <WeatherCard />
+            <div className="grid min-w-0 gap-5">
+              <WeatherCard />
+              <AirQualityCard />
+            </div>
 
-            {RUNNER_INFO.map((info, i) => (
-              <Reveal key={info.label} delay={i * 90} className="h-full">
-                <InfoModalCard {...info} />
-              </Reveal>
-            ))}
+            <div className="grid gap-5 lg:col-span-2 lg:grid-cols-3">
+              {RUNNER_INFO.map((info, i) => (
+                <Reveal key={info.label} delay={i * 90} className="h-full">
+                  <InfoModalCard {...info} />
+                </Reveal>
+              ))}
+            </div>
           </div>
         </section>
       </Reveal>

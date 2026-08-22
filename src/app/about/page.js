@@ -4,7 +4,7 @@ export const metadata = { title: "เกี่ยวกับงาน | CMU Mar
 
 export default function AboutPage() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-12">
+    <div className="relative isolate mx-auto max-w-3xl px-4 py-12 after:pointer-events-none after:absolute after:-bottom-24 after:left-1/2 after:z-[-8] after:h-[320px] after:w-screen after:-translate-x-1/2 after:bg-[linear-gradient(to_bottom,#fff_0%,rgba(255,255,255,0.78)_12%,rgba(255,255,255,0.18)_30%,rgba(255,255,255,0)_48%),url('/categories/cmu-clock.png')] after:bg-cover after:bg-[position:68%_5%] after:bg-no-repeat md:after:h-[400px]">
       <SoftBackdrop />
       <Reveal>
         <h1 className="text-3xl font-extrabold text-cmu-900">
