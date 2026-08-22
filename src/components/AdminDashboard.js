@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Loader from "./Loader";
+import Alert from "./Alert";
+import PaymentBadge from "./PaymentBadge";
 import {
   CATEGORIES,
   RACE_TYPES,
@@ -20,6 +22,9 @@ export default function AdminDashboard({ username }) {
   const [stats, setStats] = useState(null);
   const [editing, setEditing] = useState(null);
   const [loading, setLoading] = useState(true);
+  // ข้อความแจ้งผลหลังทำ action เสร็จ ตั้งชื่อ notice ไม่ใช่ alert
+  // เพราะ alert เป็นชื่อฟังก์ชันของเบราว์เซอร์ จะอ่านสับสน
+  const [notice, setNotice] = useState(null);
 
   /** session หมดอายุระหว่างใช้งาน -> พากลับไปหน้าเข้าสู่ระบบ */
   const toLogin = useCallback(() => {
@@ -71,15 +76,28 @@ export default function AdminDashboard({ username }) {
     }
     const data = await res.json();
     if (!res.ok) {
-      alert(data.message || "บันทึกไม่สำเร็จ");
+      setNotice({
+        type: "error",
+        title: "บันทึกไม่สำเร็จ",
+        description: data.message || "กรุณาตรวจสอบข้อมูลอีกครั้ง",
+      });
       return;
     }
+    const bib = editing.bib;
     setEditing(null);
-    load();
+    await load();
+    setNotice({
+      type: "success",
+      title: "บันทึกข้อมูลสำเร็จ",
+      description: `แก้ไขข้อมูลของ ${bib} เรียบร้อยแล้ว`,
+    });
   };
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
+      {/* แถบแจ้งผลลอยอยู่มุมขวาบน ไม่ดันเนื้อหาให้ขยับตอนโผล่ */}
+      <Alert alert={notice} onClose={() => setNotice(null)} />
+
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-3xl font-extrabold text-cmu-900">
@@ -191,6 +209,7 @@ export default function AdminDashboard({ username }) {
                 "รุ่น",
                 "รูปแบบ",
                 "เสื้อ",
+                "การชำระเงิน",
                 "",
               ].map((h) => (
                 <th key={h} className="px-3 py-3 font-semibold">
@@ -202,7 +221,7 @@ export default function AdminDashboard({ username }) {
           <tbody className="divide-y divide-cmu-100">
             {loading && (
               <tr>
-                <td colSpan={8} className="px-3 py-10">
+                <td colSpan={9} className="px-3 py-10">
                   <Loader label="กำลังโหลดรายชื่อผู้สมัคร..." />
                 </td>
               </tr>
@@ -210,7 +229,7 @@ export default function AdminDashboard({ username }) {
             {!loading && runners.length === 0 && (
               <tr>
                 <td
-                  colSpan={8}
+                  colSpan={9}
                   className="px-3 py-10 text-center text-cmu-900/40"
                 >
                   ไม่พบข้อมูลผู้สมัคร
@@ -247,6 +266,9 @@ export default function AdminDashboard({ username }) {
                   </td>
                   <td className="px-3 py-3 font-semibold text-cmu-900">
                     {r.shirtSize}
+                  </td>
+                  <td className="px-3 py-3">
+                    <PaymentBadge status={r.paymentStatus} />
                   </td>
                   <td className="px-3 py-3 text-right">
                     <button
@@ -346,6 +368,17 @@ function EditModal({ runner, onClose, onSave }) {
               <option value="confirmed">ยืนยันแล้ว</option>
               <option value="pending">รอชำระเงิน</option>
               <option value="cancelled">ยกเลิก</option>
+            </S>
+          </L>
+          {/* ระเบียนเก่าที่สมัครก่อนมีระบบชำระเงินจะไม่มีฟิลด์นี้
+              จึงตั้งค่าเริ่มต้นเป็น pending ให้ select มีค่าที่เลือกไว้เสมอ */}
+          <L label="การชำระเงิน">
+            <S
+              value={form.paymentStatus || "pending"}
+              onChange={set("paymentStatus")}
+            >
+              <option value="paid">ชำระแล้ว</option>
+              <option value="pending">ยังไม่ชำระ</option>
             </S>
           </L>
         </div>

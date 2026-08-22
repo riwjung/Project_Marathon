@@ -292,31 +292,33 @@ export default function Home() {
                       CATEGORY_THEME[c.code].ring
                     }`}
                   >
-                    {/* สัญลักษณ์ประจำระยะทาง เป็นลายน้ำมุมขวาล่าง
-                      alt ว่างเพราะเป็นของตกแต่ง ข้อมูลจริงอยู่ในข้อความอยู่แล้ว */}
-                    <Image
-                      src={CATEGORY_BG[c.code]}
-                      alt=""
-                      fill
-                      sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-                      className="pointer-events-none select-none object-contain object-right-bottom opacity-70 transition duration-500 group-hover:scale-105 group-hover:opacity-100 sm:object-cover sm:object-center"
-                    />
-                    {/* ฝ้าขาวไล่จากมุมบนซ้าย กันตัวเลขระยะทางและรายการต่าง ๆ จมไปกับภาพ
-                      ตอน hover ให้ฝ้าจางหายไป เพื่อให้เห็นภาพเต็ม ๆ */}
+                    {/* สีพื้นหลังประจำประเภท แสดงตลอดเวลาเหมือนหน้า /categories */}
                     <div
                       aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white via-white/85 transition-opacity duration-300 group-hover:opacity-0"
-                    />
-                    {/* สีประจำประเภท โผล่มาตอน hover
-                      ต้องวางทับภาพและใช้ mix-blend-multiply ไม่ใช่วางไว้ข้างล่าง
-                      เพราะภาพกาง object-cover เต็มใบ พื้นขาวของภาพจะบังสีจนมองไม่เห็น
-                      multiply ทำให้สีซึมผ่านส่วนที่ขาวโดยไม่ไปกลบตัวสัญลักษณ์ */}
-                    <div
-                      aria-hidden="true"
-                      className={`pointer-events-none absolute inset-0 opacity-0 mix-blend-multiply transition-opacity duration-300 group-hover:opacity-100 ${
+                      className={`pointer-events-none absolute inset-0 ${
                         CATEGORY_THEME[c.code].tint
                       }`}
                     />
+
+                    {/* พาเนลภาพ responsive: การ์ด Home แคบกว่าหน้า /categories
+                      จึงคงความกว้างประมาณครึ่งใบทุก breakpoint เพื่อให้ภาพยังมองเห็น */}
+                    <div
+                      className="pointer-events-none absolute inset-y-0 right-0 w-[48%] [-webkit-mask-image:linear-gradient(to_right,transparent,black_22%)] [mask-image:linear-gradient(to_right,transparent,black_22%)] sm:w-[45%] lg:w-2/5"
+                      aria-hidden="true"
+                    >
+                      <Image
+                        src={CATEGORY_BG[c.code]}
+                        alt=""
+                        fill
+                        sizes="(min-width: 1024px) 10vw, (min-width: 640px) 23vw, 48vw"
+                        className={`select-none object-cover opacity-90 transition duration-500 group-hover:scale-105 group-hover:opacity-100 sm:opacity-80 ${
+                          c.code === "HALF"
+                            ? "object-[22%_55%]"
+                            : "object-right"
+                        }`}
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-br from-white/60 via-white/35 to-transparent transition-opacity duration-300 group-hover:opacity-0" />
+                    </div>
 
                     {/* ต้องคง flex flex-col ไว้ที่ตัวห่อด้วย ไม่งั้นโครงเดิมของการ์ดจะขาด */}
                     <div className="relative flex flex-1 flex-col">
@@ -365,7 +367,7 @@ export default function Home() {
             </div>
             <RunningConditionsCard />
 
-            <div className="grid gap-5 lg:col-span-3 lg:grid-cols-3">
+            <div className="grid  gap-5 lg:col-span-3 lg:grid-cols-3">
               {RUNNER_INFO.map((info, i) => (
                 <Reveal key={info.label} delay={i * 90} className="h-full">
                   <InfoModalCard {...info} />

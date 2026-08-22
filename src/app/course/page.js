@@ -1,5 +1,6 @@
 import { CATEGORIES } from "@/lib/categories";
 import CourseMapSlider from "@/components/CourseMapSlider";
+import SoftBackdrop from "@/components/SoftBackdrop";
 import Reveal from "@/components/Reveal";
 
 export const metadata = { title: "เส้นทางวิ่ง | CMU Marathon 2026" };
@@ -18,6 +19,9 @@ const CHECKPOINTS = [
 export default function CoursePage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-12">
+      {/* หน้านี้เน้นอ่านข้อมูลเหมือน /about /categories /admin
+          ต้องมีผ้าขาวคลุมพื้นไล่สีม่วง ไม่งั้นการ์ดกับไทม์ไลน์ด้านล่างจะจมหายไปกับพื้น */}
+      <SoftBackdrop />
       <Reveal>
         <h1 className="text-3xl font-extrabold text-cmu-900">เส้นทางวิ่ง</h1>
         <p className="mt-2 text-cmu-900/60">
@@ -39,7 +43,7 @@ export default function CoursePage() {
       <div className="mt-10 grid gap-4 sm:grid-cols-4">
         {CATEGORIES.map((c, i) => (
           <Reveal key={c.code} delay={i * 70} className="h-full">
-            <div className="h-full rounded-xl border border-cmu-100 bg-white/70 p-4 text-center">
+            <div className="h-full rounded-xl border border-cmu-100 bg-white p-4 text-center shadow-sm">
               <p className="text-xl font-extrabold text-cmu-600">
                 {c.distance}
               </p>
@@ -50,22 +54,22 @@ export default function CoursePage() {
         ))}
       </div>
 
-      <h2 className="mt-12 text-xl font-bold text-cmu-900">
-        จุดสำคัญตลอดเส้นทาง
-      </h2>
-      <ol className="mt-5 border-l-2 border-cmu-100 pl-6">
-        {CHECKPOINTS.map((c, i) => (
-          <li key={c.km} className="relative pb-6">
-            <Reveal delay={i * 55}>
-              <span className="absolute -left-[31px] top-1 grid h-4 w-4 place-items-center rounded-full bg-cmu-600 ring-4 ring-white" />
-              <p className="font-mono text-sm font-bold text-cmu-600">
-                กม. {c.km}
-              </p>
-              <p className="text-cmu-900/75">{c.place}</p>
-            </Reveal>
-          </li>
-        ))}
-      </ol>
+      <div className="mt-12 rounded-2xl border border-cmu-100 bg-white p-6 shadow-sm sm:p-7">
+        <h2 className="text-xl font-bold text-cmu-900">จุดสำคัญตลอดเส้นทาง</h2>
+        <ol className="mt-5 border-l-2 border-cmu-100 pl-6">
+          {CHECKPOINTS.map((c, i) => (
+            <li key={c.km} className="relative pb-6">
+              <Reveal delay={i * 55}>
+                <span className="absolute -left-[31px] top-1 grid h-4 w-4 place-items-center rounded-full bg-cmu-600 ring-4 ring-white" />
+                <p className="font-mono text-sm font-bold text-cmu-600">
+                  กม. {c.km}
+                </p>
+                <p className="text-cmu-900/75">{c.place}</p>
+              </Reveal>
+            </li>
+          ))}
+        </ol>
+      </div>
     </div>
   );
 }

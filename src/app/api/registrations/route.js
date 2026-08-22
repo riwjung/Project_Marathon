@@ -84,6 +84,10 @@ export async function POST(request) {
       raceType: body.raceType,
       shirtSize: body.shirtSize,
       fee: cat.price[body.raceType],
+      // สถานะการชำระเงิน — รับได้เฉพาะสองค่านี้ ค่าอื่นที่ส่งมาจะถูกตีเป็น pending
+      // ขั้นตอนชำระเงินในโครงงานเป็นการจำลอง ฝั่งหน้าเว็บจึงส่ง paid มาหลังกดยืนยัน
+      // ถ้าเป็นระบบจริงต้องรอผลจากผู้ให้บริการรับชำระเงิน ไม่เชื่อค่าที่ผู้ใช้ส่งมา
+      paymentStatus: body.paymentStatus === "paid" ? "paid" : "pending",
       status: "confirmed",
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),

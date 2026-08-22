@@ -169,7 +169,8 @@ export default function RegistrationForm() {
       const res = await fetch("/api/registrations", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        // แนบสถานะการชำระเงินไปด้วย ฟังก์ชันนี้ถูกเรียกหลังการชำระเงินจำลองผ่านแล้วเท่านั้น
+        body: JSON.stringify({ ...form, paymentStatus: "paid" }),
       });
       const data = await res.json();
       if (!res.ok) {

@@ -22,6 +22,7 @@ const EDITABLE = [
   "raceType",
   "shirtSize",
   "status",
+  "paymentStatus",
   "photo",
 ];
 

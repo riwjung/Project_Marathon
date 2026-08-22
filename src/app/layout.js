@@ -8,6 +8,11 @@ export const metadata = {
   title: "CMU Marathon 2026 | วิ่งสู่ดอย ณ มหาวิทยาลัยเชียงใหม่",
   description:
     "เว็บไซต์ทางการ CMU Marathon 2026 — ลงทะเบียนวิ่ง Fun Run / Mini / Half / Full Marathon บนเส้นทางสวยที่สุดในเชียงใหม่",
+  icons: {
+    icon: "/hero/logo.jpg",
+    shortcut: "/hero/logo.jpg",
+    apple: "/hero/logo.jpg",
+  },
 };
 
 export default function RootLayout({ children }) {

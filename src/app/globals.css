@@ -127,6 +127,23 @@ body::before {
   animation: loader-bob 2.6s ease-in-out infinite;
 }
 
+/* แถบแจ้งผลการทำงาน (components/Alert.js) — ภาพตอนปรากฏทำด้วย CSS ล้วน
+   ไม่ผูกกับ state เพื่อเลี่ยงการเรียก setState ตรง ๆ ในเอฟเฟกต์
+   ซึ่งผิดกฎ react-hooks/set-state-in-effect ของ React 19 */
+@keyframes alert-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.alert-in {
+  animation: alert-in 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
 /* สั่งพิมพ์จากหน้า Virtual BIB ให้ได้เฉพาะตัวบัตร ไม่เอาทั้งหน้าเว็บ
    ใช้ในทั้งหน้า /bib และหน้าผลลัพธ์หลังสมัครเสร็จ เพราะทั้งสองหน้าเรนเดอร์
    คอมโพเนนต์เดียวกันที่มี id="virtual-bib" */
@@ -199,5 +216,11 @@ body::before {
   }
   .loader-bob {
     animation: none;
+  }
+  /* แถบแจ้งเตือนยังต้องปรากฏให้เห็น แต่ตัดการเลื่อนเข้าออก เหลือแค่เฟด
+     ตามหลักเดียวกับที่ใช้ทั้งเว็บ คือลดการเคลื่อนที่ ไม่ใช่ปิดทั้งหมด */
+  .alert-in {
+    animation: none;
+    opacity: 1;
   }
 }
