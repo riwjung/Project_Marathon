@@ -91,20 +91,20 @@ export default function RewardCarousel() {
         className="pointer-events-none absolute inset-0 bg-gradient-to-r from-cmu-900/85 via-cmu-900/45 to-cmu-900/10"
       />
 
-      {/* ── ปรับขนาดรูปของรางวัล แก้ 3 จุดนี้ให้ตรงกัน ──
-          1) ความกว้างคอลัมน์ขวา ในบรรทัดถัดไป (380px)
-          2) กล่องรูป h-* w-* ด้านล่าง
-          3) sizes ของ <Image> ให้เท่ากับความกว้างคอลัมน์ ไม่งั้น next/image จะโหลดผิดขนาด */}
-      <div className="relative grid flex-1 gap-4 p-6 sm:grid-cols-[minmax(0,1fr)_380px] sm:items-center">
+      {/* วางข้อความไว้บน รูปของรางวัลไว้ล่าง แล้วให้กล่องรูปกิน flex-1
+          การ์ดนี้ยืดความสูงตามคอลัมน์ขวาที่มีการ์ดสภาพอากาศกับคุณภาพอากาศซ้อนกัน
+          ถ้ายังแบ่งซ้าย-ขวาแบบเดิม ความสูงส่วนเกินจะกลายเป็นที่ว่างเปล่า
+          พอวางบน-ล่าง ที่ว่างจะตกไปเป็นพื้นที่ของรูปแทน รูปจึงใหญ่ขึ้นเองตามความสูงการ์ด */}
+      <div className="relative flex flex-1 flex-col gap-4 p-6">
         {/* ข้อความ — aria-live ให้โปรแกรมอ่านหน้าจอรู้ว่าเนื้อหาเปลี่ยน */}
-        <div ref={liveRef} aria-live="polite" aria-atomic="true">
+        <div ref={liveRef} aria-live="polite" aria-atomic="true" className="shrink-0">
           <p className="text-xs font-semibold uppercase tracking-wider text-gold-400">
             {slide.label}
           </p>
           <h3 className="mt-1.5 text-xl font-extrabold leading-snug text-white sm:text-2xl">
             {slide.title}
           </h3>
-          <p className="mt-2 text-sm leading-relaxed text-white/80">
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-white/80">
             {slide.text}
           </p>
           {/* ต้องเป็น inline-block ไม่ใช่ inline-flex
@@ -115,9 +115,13 @@ export default function RewardCarousel() {
           </p>
         </div>
 
-        <div className="relative mx-auto h-60 w-60 shrink-0 sm:h-80 sm:w-80">
+        {/* min-h-0 จำเป็นสำหรับ flex item ที่ต้องหดได้ ค่าเริ่มต้นของ flex คือ min-height:auto
+            ซึ่งไม่ยอมหดต่ำกว่าเนื้อหา ทำให้การ์ดถูกดันสูงเกินคอลัมน์ขวา
+            ส่วน min-h-60 เป็นพื้นขั้นต่ำบนมือถือ ที่การ์ดไม่ได้ถูกยืดให้เท่าใคร */}
+        <div className="relative min-h-60 flex-1 shrink">
           {/* วงเรืองแสงหลังภาพ ทำให้ของรางวัลเด่นแยกออกจากพื้นม่วงเข้ม
-              ขยายเลยกรอบรูปเพื่อให้แสงฟุ้งรอบขอบ
+              object-contain ทำให้วงกลมพอดีกับ "ความสูง" ของกล่องแล้วจัดกลางเอง
+              จึงโตตามการ์ดโดยไม่ต้องกำหนดขนาดตายตัว
               ต้องใช้ mix-blend-screen ไม่ใช่วางทับเฉย ๆ เพราะภาพเป็นสีขาวนวล
               ถ้าวางทับตรง ๆ จะกลายเป็นวงเทาทึมบังพื้นหลัง แทนที่จะเรืองแสง */}
           <Image
@@ -125,8 +129,8 @@ export default function RewardCarousel() {
             alt=""
             aria-hidden="true"
             fill
-            sizes="500px"
-            className="pointer-events-none scale-[1.7] select-none object-contain opacity-60 mix-blend-screen"
+            sizes="(min-width: 1024px) 60vw, 100vw"
+            className="pointer-events-none scale-125 select-none object-contain opacity-60 mix-blend-screen"
           />
 
           {/* เรนเดอร์ทุกภาพค้างไว้แล้วสลับความทึบ เพื่อให้เปลี่ยนภาพแบบเฟด
@@ -140,8 +144,8 @@ export default function RewardCarousel() {
               src={s.image}
               alt=""
               fill
-              sizes="380px"
-              className={`reward-shadow ml-5  select-none object-contain transition-opacity duration-700 motion-reduce:transition-none ${
+              sizes="(min-width: 1024px) 60vw, 100vw"
+              className={`reward-shadow select-none object-contain transition-opacity duration-700 motion-reduce:transition-none ${
                 i === index ? "opacity-100" : "opacity-0"
               }`}
             />
