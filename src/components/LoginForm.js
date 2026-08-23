@@ -117,14 +117,14 @@ export default function LoginForm() {
         </form>
       </div>
 
-      <p className="mt-5 rounded-xl bg-cmu-50 px-4 py-3 text-center text-xs leading-relaxed text-cmu-900/55">
+      {/* <p className="mt-5 rounded-xl bg-cmu-50 px-4 py-3 text-center text-xs leading-relaxed text-cmu-900/55">
         บัญชีเริ่มต้นสำหรับตรวจงาน — ชื่อผู้ใช้{" "}
         <strong className="font-mono text-cmu-700">admin</strong> รหัสผ่าน{" "}
         <strong className="font-mono text-cmu-700">cmu2026</strong>
         <br />
         เปลี่ยนได้ด้วยคำสั่ง{" "}
         <code className="font-mono">npm run seed:admin</code>
-      </p>
+      </p> */}
     </div>
   );
 }
