@@ -292,36 +292,32 @@ export default function Home() {
                       CATEGORY_THEME[c.code].ring
                     }`}
                   >
-                    {/* สีพื้นหลังประจำประเภท แสดงตลอดเวลาเหมือนหน้า /categories */}
+                    {/* มือถือใช้สัดส่วนเดียวกับหน้า /categories: สีประจำประเภทเต็มใบ
+                      และวางภาพไว้ในพาเนลด้านขวา เพื่อให้แต่ละภาพมีน้ำหนักใกล้กัน */}
                     <div
                       aria-hidden="true"
-                      className={`pointer-events-none absolute inset-0 ${
+                      className={`pointer-events-none absolute inset-0 z-0 transition-opacity duration-300 sm:z-20 sm:opacity-0 sm:mix-blend-multiply sm:group-hover:opacity-100 ${
                         CATEGORY_THEME[c.code].tint
                       }`}
                     />
-
-                    {/* พาเนลภาพ responsive: การ์ด Home แคบกว่าหน้า /categories
-                      จึงคงความกว้างประมาณครึ่งใบทุก breakpoint เพื่อให้ภาพยังมองเห็น */}
                     <div
-                      className="pointer-events-none absolute inset-y-0 right-0 w-[48%] [-webkit-mask-image:linear-gradient(to_right,transparent,black_22%)] [mask-image:linear-gradient(to_right,transparent,black_22%)] sm:w-[45%] lg:w-2/5"
                       aria-hidden="true"
+                      className="pointer-events-none absolute inset-y-0 right-0 z-10 w-[48%] [-webkit-mask-image:linear-gradient(to_right,transparent,black_22%)] [mask-image:linear-gradient(to_right,transparent,black_22%)] sm:inset-0 sm:z-0 sm:w-full sm:[-webkit-mask-image:none] sm:[mask-image:none]"
                     >
                       <Image
                         src={CATEGORY_BG[c.code]}
                         alt=""
                         fill
-                        sizes="(min-width: 1024px) 10vw, (min-width: 640px) 23vw, 48vw"
-                        className={`select-none object-cover opacity-90 transition duration-500 group-hover:scale-105 group-hover:opacity-100 sm:opacity-80 ${
-                          c.code === "HALF"
-                            ? "object-[22%_55%]"
-                            : "object-right"
-                        }`}
+                        sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 48vw"
+                        className="select-none object-cover object-right opacity-90 transition duration-500 group-hover:scale-105 group-hover:opacity-100 sm:object-center sm:opacity-70"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-br from-white/60 via-white/35 to-transparent transition-opacity duration-300 group-hover:opacity-0" />
+                      {/* มือถือใช้ฝ้าเฉพาะพาเนลภาพเหมือน /categories
+                        ส่วนจอใหญ่กลับไปใช้ฝ้าขาวคลุมเต็มภาพตามดีไซน์เดิม */}
+                      <div className="absolute inset-0 bg-gradient-to-br from-white/60 via-white/35 to-transparent transition-opacity duration-300 group-hover:opacity-0 sm:from-white sm:via-white/85 sm:opacity-100 sm:group-hover:opacity-0" />
                     </div>
 
                     {/* ต้องคง flex flex-col ไว้ที่ตัวห่อด้วย ไม่งั้นโครงเดิมของการ์ดจะขาด */}
-                    <div className="relative flex flex-1 flex-col">
+                    <div className="relative z-30 flex flex-1 flex-col">
                       <p className="text-3xl font-black text-cmu-600 group-hover:text-gold-500">
                         {c.distance}
                       </p>
