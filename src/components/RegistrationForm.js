@@ -71,6 +71,11 @@ export default function RegistrationForm() {
   const [serverError, setServerError] = useState("");
   // สถานะการชำระเงินจำลอง — "idle" ยังไม่กด, "verifying" กำลังตรวจ, "paid" ตรวจผ่านแล้ว
   const [payState, setPayState] = useState("idle");
+  // ผู้ใช้เลือก "อื่นๆ" ในช่องสัญชาติหรือยัง
+  // ต้องเก็บแยกจาก form.nationality เพราะค่าที่พิมพ์เองจะไม่ตรงกับ option ไหนเลย
+  // ถ้าเอา form.nationality ไปเป็น value ของ select ตรง ๆ select จะไม่มีตัวเลือกที่ตรง
+  // แล้วเด้งกลับไปเลือกตัวแรกในรายการเอง
+  const [otherNationality, setOtherNationality] = useState(false);
 
   const category = getCategory(form.category);
   const age = ageOnRaceDay(form.birthDate);
@@ -339,13 +344,38 @@ export default function RegistrationForm() {
               </Select>
             </Field>
             <Field label="สัญชาติ" error={errors.nationality} required>
-              <Select value={form.nationality} onChange={set("nationality")}>
+              <Select
+                value={otherNationality ? "อื่นๆ" : form.nationality}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  const isOther = value === "อื่นๆ";
+                  setOtherNationality(isOther);
+                  // เลือกอื่นๆ แล้วล้างค่าเดิมทิ้ง ไม่ส่งคำว่า "อื่นๆ" ไปเป็นสัญชาติ
+                  // และบังคับให้ผู้ใช้พิมพ์จริง เพราะ validation ไม่ยอมให้เว้นว่าง
+                  setForm((f) => ({ ...f, nationality: isOther ? "" : value }));
+                  setErrors((x) => ({ ...x, nationality: undefined }));
+                }}
+              >
                 {NATIONALITIES.map((n) => (
                   <option key={n} value={n}>
                     {n}
                   </option>
                 ))}
               </Select>
+
+              {/* ห่อด้วย div เพื่อเว้นระยะ เพราะ Input กำหนด className ตายตัวไว้ข้างใน
+                  ส่งเข้าไปทาง props จะถูกเขียนทับ */}
+              {otherNationality && (
+                <div className="mt-2">
+                  <Input
+                    value={form.nationality}
+                    onChange={set("nationality")}
+                    placeholder="ระบุสัญชาติ เช่น เนปาล"
+                    aria-label="ระบุสัญชาติ"
+                    autoFocus
+                  />
+                </div>
+              )}
             </Field>
 
             <div className="sm:col-span-2">

@@ -184,9 +184,12 @@ body::before {
   }
 
   #virtual-bib {
-    width: 118mm !important;
+    width: 128mm !important;
     max-width: none !important;
-    margin: 0 !important;
+    /* auto ทั้งซ้ายขวาเพื่อจัดกึ่งกลางแนวนอน
+       ของเดิมเป็น margin:0 บัตรจึงชิดซ้ายของกรอบข้อความ เหลือที่ว่างข้างขวาเยอะ
+       ส่วนขอบบนดันลงมาเล็กน้อยให้ดูสมดุลขึ้น ไม่ดันมากจนล้นไปหน้าที่สอง */
+    margin: 14mm auto 0 !important;
     box-shadow: none !important;
     /* บังคับให้พิมพ์สีพื้นแถบหัวบัตรกับป้าย ONSITE ออกมาจริง
        ไม่งั้นเบราว์เซอร์จะตัดพื้นหลังทิ้งเพื่อประหยัดหมึก */

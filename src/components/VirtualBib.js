@@ -19,6 +19,52 @@ export default function VirtualBib({ runner, showExport = true }) {
     { label: "กรุ๊ปเลือด", value: runner.bloodType || "-" },
   ];
 
+  const thaiDate = (iso) =>
+    iso
+      ? new Date(iso).toLocaleDateString("th-TH", {
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+        })
+      : "-";
+
+  // รายละเอียดเต็มสำหรับไฟล์ PDF ที่ผู้สมัครเก็บไว้เป็นหลักฐาน
+  // บนหน้าจอไม่แสดง เพราะบัตรควรอ่านเลข BIB ได้ในแวบเดียว ไม่ใช่ตารางข้อมูล
+  const details = [
+    ["ชื่อ - นามสกุล", `${runner.firstName} ${runner.lastName}`],
+    ["เพศ", runner.gender === "female" ? "หญิง" : "ชาย"],
+    ["วันเกิด", runner.birthDate || "-"],
+    ["อายุ ณ วันแข่งขัน", runner.age != null ? `${runner.age} ปี` : "-"],
+    ["สัญชาติ", runner.nationality || "-"],
+    ["ประเภทการแข่งขัน", runner.categoryName || "-"],
+    ["รุ่นการแข่งขัน", runner.ageGroupLabel || "-"],
+    [
+      "รูปแบบการวิ่ง",
+      runner.raceType === "virtual"
+        ? "Virtual Run"
+        : "Onsite (วิ่งจริงที่ มช.)",
+    ],
+    ["ขนาดเสื้อ", runner.shirtSize || "-"],
+    ["กรุ๊ปเลือด", runner.bloodType || "-"],
+    ["อีเมล", runner.email || "-"],
+    ["เบอร์โทรศัพท์", runner.phone || "-"],
+    [
+      "ผู้ติดต่อกรณีฉุกเฉิน",
+      runner.emergencyName
+        ? `${runner.emergencyName} (${runner.emergencyPhone || "-"})`
+        : "-",
+    ],
+    [
+      "ค่าสมัคร",
+      runner.fee != null ? `${runner.fee.toLocaleString()} บาท` : "-",
+    ],
+    [
+      "สถานะการชำระเงิน",
+      runner.paymentStatus === "paid" ? "ชำระแล้ว" : "ยังไม่ชำระ",
+    ],
+    ["วันที่สมัคร", thaiDate(runner.createdAt)],
+  ];
+
   return (
     <div className="mx-auto w-full max-w-md">
       <div
@@ -108,6 +154,26 @@ export default function VirtualBib({ runner, showExport = true }) {
                 </p>
               </div>
             ))}
+          </div>
+
+          {/* โผล่เฉพาะตอนพิมพ์ อยู่ในกรอบ id="virtual-bib" จึงติดไปในไฟล์ PDF ด้วย
+              บนหน้าจอซ่อนไว้ ไม่ให้บัตรรกจนหาเลข BIB ไม่เจอ */}
+          <div className="hidden border-t border-cmu-100 px-6 py-4 print:block">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-cmu-500">
+              รายละเอียดการสมัคร
+            </p>
+            <dl className="mt-2 grid grid-cols-[8.5rem_minmax(0,1fr)] gap-x-3 gap-y-1 text-[11px] leading-5">
+              {details.map(([k, v]) => (
+                <div key={k} className="contents">
+                  <dt className="text-cmu-900/50">{k}</dt>
+                  <dd className="font-medium text-cmu-900 break-words">{v}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-3 border-t border-cmu-100 pt-2 text-[10px] text-cmu-900/40">
+              CMU Marathon 2026 · 13 ธันวาคม 2569 · มหาวิทยาลัยเชียงใหม่ —
+              กรุณาแสดงบัตรนี้พร้อมบัตรประชาชนในวันรับอุปกรณ์
+            </p>
           </div>
         </div>
       </div>
